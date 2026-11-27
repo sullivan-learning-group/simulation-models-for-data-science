@@ -437,7 +437,7 @@ coffee shop. Data covers {n_years} years of daily operations from {start} to {en
 ## Known Data Quality Issues
 
 1. **{outage_date}**: Power outage closed the shop for most of the day.
-   Customer count is abnormally low (~12). Consider removing this record
+   Customer count is abnormally low ({outage_count}). Consider removing this record
    before fitting distributions.
 
 2. **{equip_1} and {equip_2}**: Equipment failures caused partial-day closures.
@@ -519,6 +519,7 @@ def main():
         start=df["date"].iloc[0].strftime("%Y-%m-%d"),
         end=df["date"].iloc[-1].strftime("%Y-%m-%d"),
         outage_date=outage_date,
+        outage_count=int(df.loc[cfg["power_outage_day"], "customer_count"]),
         equip_1=equip_dates[0],
         equip_2=equip_dates[1],
     )

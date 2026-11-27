@@ -9,7 +9,7 @@ This script also serves as a teaching example: readers can run it
 against the generated data to practice the Chapter 3 workflow.
 
 Usage:
-    python validate_coffee_shop_data.py [--data-dir ./data] [--save-plots]
+    python validate_coffee_shop_data.py [--data-dir DIR] [--save-plots]
 """
 
 import argparse
@@ -265,7 +265,9 @@ def summarize_revenue(df, save_plots=False, plot_dir=None):
 
 def main():
     parser = argparse.ArgumentParser(description="Validate coffee shop synthetic data")
-    parser.add_argument("--data-dir", type=str, default="./data")
+    parser.add_argument("--data-dir", type=str,
+                        default=str(Path(__file__).resolve().parent),
+                        help="Folder with the CSV files (default: this script's folder)")
     parser.add_argument("--save-plots", action="store_true",
                         help="Save validation plots as PNG files")
     args = parser.parse_args()

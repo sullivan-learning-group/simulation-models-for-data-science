@@ -21,7 +21,7 @@ coffee shop. Data covers 2 years of daily operations from 2024-07-01 to 2026-06-
 ## Known Data Quality Issues
 
 1. **2025-01-04**: Power outage closed the shop for most of the day.
-   Customer count is abnormally low (~12). Consider removing this record
+   Customer count is abnormally low (9). Consider removing this record
    before fitting distributions.
 
 2. **2025-08-17 and 2026-02-10**: Equipment failures caused partial-day closures.
