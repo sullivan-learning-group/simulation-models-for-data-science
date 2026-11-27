@@ -2,13 +2,15 @@
 Monte Carlo Simulation: Coffee Shop Daily Revenue
 ===================================================
 Simulates daily revenue for a small coffee shop to estimate
-the probability of falling below the $930/day break-even point.
+the probability of falling below the $630/day break-even threshold.
 
 Based on specification:
   revenue = daily_customers × avg_spend_per_customer
-  where customer count depends on weather (sunny/cloudy/rainy)
+  where customer count depends on weather (sunny/cloudy/rainy/extreme)
   and avg spend follows a lognormal distribution.
 """
+
+from pathlib import Path
 
 import numpy as np
 import pandas as pd
@@ -24,20 +26,21 @@ RANDOM_SEED: int = 42
 BREAK_EVEN: float = 630.0
 
 # Weather probabilities
-WEATHER_PROBS = {"sunny": 0.50, "cloudy": 0.30, "rainy": 0.20}
+WEATHER_PROBS = {"sunny": 0.41, "cloudy": 0.29, "rainy": 0.23, "extreme": 0.07}
 WEATHER_CATEGORIES = list(WEATHER_PROBS.keys())
 WEATHER_P = list(WEATHER_PROBS.values())
 
 # Customer count parameters (Normal, conditional on weather)
 CUSTOMER_PARAMS: dict[str, dict[str, float]] = {
-    "sunny":  {"mean": 170, "std": 25},
-    "cloudy": {"mean": 140, "std": 30},
-    "rainy":  {"mean": 100, "std": 20},
+    "sunny":   {"mean": 153, "std": 21},
+    "cloudy":  {"mean": 147, "std": 20},
+    "rainy":   {"mean": 138, "std": 18},
+    "extreme": {"mean": 114, "std": 16},
 }
 
 # Avg spend parameters (Lognormal underlying normal params)
-SPEND_MU: float = 1.60
-SPEND_SIGMA: float = 0.30
+SPEND_MU: float = 1.91
+SPEND_SIGMA: float = 0.27
 
 
 # ── Sampling Functions ─────────────────────────────────────────
@@ -51,12 +54,9 @@ def sample_customers(rng: np.random.Generator, weather: np.ndarray) -> np.ndarra
 
     Returns non-negative integers.
     """
-    customers = np.empty(len(weather), dtype=float)
-    for cat, params in CUSTOMER_PARAMS.items():
-        mask = weather == cat
-        count = mask.sum()
-        if count > 0:
-            customers[mask] = rng.normal(params["mean"], params["std"], size=count)
+    means = np.array([CUSTOMER_PARAMS[w]["mean"] for w in weather], dtype=float)
+    stds = np.array([CUSTOMER_PARAMS[w]["std"] for w in weather], dtype=float)
+    customers = rng.normal(means, stds)
     # Round to nearest int, clip at 0
     customers = np.clip(np.rint(customers), 0, None).astype(int)
     return customers
@@ -105,7 +105,7 @@ def compute_statistics(df: pd.DataFrame) -> dict:
         "p75": rev.quantile(0.75),
         "p95": rev.quantile(0.95),
         "p_below_breakeven": (rev < BREAK_EVEN).mean(),
-        "p_below_600": (rev < 600).mean(),
+        "p_below_500": (rev < 500).mean(),
         "p_above_1000": (rev > 1000).mean(),
     }
 
@@ -125,7 +125,7 @@ def print_statistics(s: dict) -> None:
     print(f"  95th percentile:     ${s['p95']:>10,.2f}")
     print("-" * 55)
     print(f"  P(revenue < ${BREAK_EVEN:,.0f}):   {s['p_below_breakeven']:>10.1%}   ← primary metric")
-    print(f"  P(revenue < $600):   {s['p_below_600']:>10.1%}   ← stress check")
+    print(f"  P(revenue < $500):   {s['p_below_500']:>10.1%}   ← stress check")
     print(f"  P(revenue > $1,000): {s['p_above_1000']:>10.1%}   ← upside potential")
     print("=" * 55 + "\n")
 
@@ -209,13 +209,14 @@ def plot_cdf(df: pd.DataFrame, output_dir: str) -> None:
 def plot_tornado(df: pd.DataFrame, output_dir: str) -> None:
     """Sensitivity tornado chart — one-at-a-time swing analysis.
 
-    For each input variable, fix the other at its mean and swing the
+    For each input variable, fix the other at its median and swing the
     variable between its 10th and 90th percentile to show the impact
-    on revenue.
+    on revenue. Weather swings from extreme to sunny, through its effect
+    on the mean customer count.
     """
     # Base-case values
-    base_customers = df["daily_customers"].mean()
-    base_spend = df["avg_spend"].mean()
+    base_customers = df["daily_customers"].median()
+    base_spend = df["avg_spend"].median()
     base_revenue = base_customers * base_spend
 
     # Swing: daily_customers
@@ -230,9 +231,17 @@ def plot_tornado(df: pd.DataFrame, output_dir: str) -> None:
     rev_spend_lo = base_customers * spend_lo
     rev_spend_hi = base_customers * spend_hi
 
-    labels = ["Daily Customers", "Avg Spend / Customer"]
-    lows = [rev_cust_lo - base_revenue, rev_spend_lo - base_revenue]
-    highs = [rev_cust_hi - base_revenue, rev_spend_hi - base_revenue]
+    # Swing: weather (extreme to sunny)
+    rev_wx_lo = CUSTOMER_PARAMS["extreme"]["mean"] * base_spend
+    rev_wx_hi = CUSTOMER_PARAMS["sunny"]["mean"] * base_spend
+
+    labels = ["Weather", "Daily Customers", "Avg Spend / Customer"]
+    lows = [rev_wx_lo - base_revenue, rev_cust_lo - base_revenue,
+            rev_spend_lo - base_revenue]
+    highs = [rev_wx_hi - base_revenue, rev_cust_hi - base_revenue,
+             rev_spend_hi - base_revenue]
+    for label, lo, hi in zip(labels, lows, highs):
+        print(f"  Tornado swing, {label}: ${hi - lo:,.0f}")
     ranges = [highs[i] - lows[i] for i in range(len(labels))]
     order = np.argsort(ranges)
 
@@ -291,7 +300,7 @@ def plot_convergence(df: pd.DataFrame, output_dir: str) -> None:
 
 # ── Main ───────────────────────────────────────────────────────
 def main() -> None:
-    output_dir = "/sessions/practical-lucid-davinci/mnt/ch04"
+    output_dir = str(Path(__file__).resolve().parent)
 
     print(f"Running Monte Carlo simulation ({N_ITERATIONS:,} iterations, seed={RANDOM_SEED})...")
     df = run_simulation()
