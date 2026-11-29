@@ -399,8 +399,8 @@ def validate_dataset(df, cfg):
 def create_weather_reference(cfg):
     return pd.DataFrame({
         "weather_category": ["sunny", "cloudy", "rainy", "extreme"],
-        "historical_frequency": [0.40, 0.30, 0.22, 0.08],
-        "customer_impact": ["Baseline", "~8% reduction", "~22% reduction", "~45% reduction"],
+        "historical_frequency": [0.41, 0.29, 0.23, 0.07],
+        "customer_impact": ["Baseline", "~4% reduction", "~10% reduction", "~25% reduction"],
         "description": [
             "Clear skies, comfortable temperature",
             "Overcast but dry, mild conditions",
