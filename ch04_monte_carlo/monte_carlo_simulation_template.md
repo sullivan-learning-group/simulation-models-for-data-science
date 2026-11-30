@@ -1,6 +1,11 @@
 # Monte Carlo Simulation Specification Template
 
-> **How to use this template:** Fill in every bracketed section `[...]` to define your simulation. Once complete, this document serves two purposes: (1) a human-readable specification documenting your design decisions, and (2) a structured prompt you can paste directly into an LLM to generate Python simulation code. For a completed example using this template, see the Coffee Shop Daily Revenue specification in Chapter 4.
+> **How to use this template:** Fill in every bracketed section `[...]` to
+> define your simulation. Once complete, this document serves two purposes: (1)
+> a human-readable specification documenting your design decisions, and (2) a
+> structured prompt you can paste directly into an LLM to generate Python
+> simulation code. For a completed example using this template, see the Coffee
+> Shop Daily Revenue specification in Chapter 4.
 
 ---
 
@@ -8,7 +13,11 @@
 
 ### Business Question
 
-[State the specific question this simulation will answer. The question should be precise, measurable, and tied to a decision. Avoid vague questions like "simulate X" — instead frame it as a probability or threshold question. Example format: "What is the probability that [output variable] falls below/above [threshold value] over [time horizon]?"]
+[State the specific question this simulation will answer. The question should be
+precise, measurable, and tied to a decision. Avoid vague questions like
+"simulate X" — instead frame it as a probability or threshold question. Example
+format: "What is the probability that [output variable] falls below/above
+[threshold value] over [time horizon]?"]
 
 ### Decision Context
 
@@ -57,7 +66,11 @@ where data is unavailable.]
 
 ## 2. Input Variables
 
-> Repeat this block for each uncertain input variable. Most simulations have 2–6 input variables. For each variable, you must specify a distribution and its parameters. If a variable depends on another variable (e.g., its parameters change based on a categorical condition), note that here and provide full details in Section 3.
+> Repeat this block for each uncertain input variable. Most simulations have 2–6
+> input variables. For each variable, you must specify a distribution and its
+> parameters. If a variable depends on another variable (e.g., its parameters
+> change based on a categorical condition), note that here and provide full
+> details in Section 3.
 
 ### Variable 1: [Descriptive Name]
 
@@ -108,20 +121,33 @@ the output variable should have its own block.]
 
 ### Are any inputs correlated?
 
-[Describe which input variables are related to each other and how. For each dependency, explain the nature of the relationship (e.g., "Variable A depends on Variable B because..."). Include any statistical evidence such as correlation coefficients, ANOVA results, or domain knowledge. Also note which variables are independent of each other and any evidence supporting that independence.]
+[Describe which input variables are related to each other and how. For each
+dependency, explain the nature of the relationship (e.g., "Variable A depends on
+Variable B because..."). Include any statistical evidence such as correlation
+coefficients, ANOVA results, or domain knowledge. Also note which variables are
+independent of each other and any evidence supporting that independence.]
 
 ### Implementation Method
 
 [Check the method you will use to model dependencies. Choose one or more:]
 
-- [ ] **Conditional distributions** — different parameters depending on a categorical variable. Best for simple models where one variable's distribution shifts based on discrete categories.
-- [ ] **Correlation matrix** — pairwise rank (Spearman) correlations between inputs. Use when several inputs move together and you are not modeling what drives them.
-- [ ] **Copulas** — for modeling dependencies between non-normal variables. Use when marginal distributions are non-normal but you need to capture joint behavior.
-- [ ] **Independent** — all inputs are sampled independently. Use when analysis confirms no meaningful correlations between inputs.
+- [ ] **Conditional distributions** — different parameters depending on a
+      categorical variable. Best for simple models where one variable's
+      distribution shifts based on discrete categories.
+- [ ] **Correlation matrix** — pairwise rank (Spearman) correlations between
+      inputs. Use when several inputs move together and you are not modeling
+      what drives them.
+- [ ] **Copulas** — for modeling dependencies between non-normal variables. Use
+      when marginal distributions are non-normal but you need to capture joint
+      behavior.
+- [ ] **Independent** — all inputs are sampled independently. Use when analysis
+      confirms no meaningful correlations between inputs.
 
 ### Conditional Distribution Details
 
-[If using conditional distributions, fill in the table below. Add or remove rows as needed. If using correlation matrices or copulas instead, replace this table with the appropriate specification.]
+[If using conditional distributions, fill in the table below. Add or remove rows
+as needed. If using correlation matrices or copulas instead, replace this table
+with the appropriate specification.]
 
 | Condition | Variable | Distribution | Parameters |
 |-----------|----------|-------------|------------|
@@ -191,7 +217,8 @@ Random seed: [An integer for reproducibility, e.g., 42]
 
 ### Statistics
 
-[List the summary statistics to compute from the simulation results. At minimum include:]
+[List the summary statistics to compute from the simulation results. At minimum
+include:]
 
 - Mean, median, standard deviation of [output_variable]
 - Percentiles: 5th, 25th, 75th, 95th
@@ -203,16 +230,20 @@ Random seed: [An integer for reproducibility, e.g., 42]
 
 [Check all visualizations to generate:]
 
-- [ ] Histogram of [output_variable] with a vertical line at the [threshold] value
+- [ ] Histogram of [output_variable] with a vertical line at the [threshold]
+      value
 - [ ] Cumulative distribution function (CDF) with [threshold] annotated
-- [ ] Sensitivity tornado chart showing which input drives the most variation in [output_variable]
-- [ ] Convergence plot showing mean and 5th/95th percentiles stabilizing over iterations
+- [ ] Sensitivity tornado chart showing which input drives the most variation in
+      [output_variable]
+- [ ] Convergence plot showing mean and 5th/95th percentiles stabilizing over
+      iterations
 
 ---
 
 ## 7. Code Requirements
 
-> These instructions tell an LLM how to generate the simulation code from sections 1–6 above.
+> These instructions tell an LLM how to generate the simulation code from
+> sections 1–6 above.
 
 ```
 Generate a complete Python Monte Carlo simulation from the specification above.
@@ -251,26 +282,36 @@ Include validation code that:
 
 ## 8. Validation Checklist
 
-> After running the simulation, verify the following before trusting the results.
+> After running the simulation, verify the following before trusting the
+> results.
 
 **Input checks:**
 
-- [ ] Sampled proportions for categorical variables match target probabilities (within ~2% for 10,000 iterations)
-- [ ] Sampled means for each continuous variable are within 5% of target parameters
-- [ ] Sampled standard deviations for each continuous variable are within 10% of target parameters
-- [ ] No constraint violations in sampled data (e.g., no negative values, no out-of-range values)
+- [ ] Sampled proportions for categorical variables match target probabilities
+      (within ~2% for 10,000 iterations)
+- [ ] Sampled means for each continuous variable are within 5% of target
+      parameters
+- [ ] Sampled standard deviations for each continuous variable are within 10% of
+      target parameters
+- [ ] No constraint violations in sampled data (e.g., no negative values, no
+      out-of-range values)
 
 **Output checks:**
 
-- [ ] Mean of [output_variable] is close to the hand-check expected value from Section 4
-- [ ] No impossible values in the output (e.g., no negative values where prohibited)
-- [ ] 95th percentile is plausible (compute a rough upper bound from extreme input values)
-- [ ] 5th percentile is plausible (compute a rough lower bound from extreme input values)
+- [ ] Mean of [output_variable] is close to the hand-check expected value from
+      Section 4
+- [ ] No impossible values in the output (e.g., no negative values where
+      prohibited)
+- [ ] 95th percentile is plausible (compute a rough upper bound from extreme
+      input values)
+- [ ] 5th percentile is plausible (compute a rough lower bound from extreme
+      input values)
 
 **Convergence:**
 
 - [ ] Mean of [output_variable] has stabilized by the final iteration count
-- [ ] 5th and 95th percentiles have stabilized (tails converge slower — check these)
+- [ ] 5th and 95th percentiles have stabilized (tails converge slower — check
+      these)
 - [ ] If not converged, increase iterations (e.g., to 50,000 or 100,000)
 
 **Sensitivity:**
