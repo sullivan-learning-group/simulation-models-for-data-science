@@ -2,19 +2,28 @@
 
 ## [Your Simulation Title]
 
-Run these checks after the simulation produces results. Each section verifies a different aspect of model correctness and output quality. A simulation that produces plausible-looking numbers is not the same as a simulation you can trust. This template provides the structured protocol that separates the two.
+Run these checks after the simulation produces results. Each section verifies a
+different aspect of model correctness and output quality. A simulation that
+produces plausible-looking numbers is not the same as a simulation you can
+trust. This template provides the structured protocol that separates the two.
 
-**Key difference from Monte Carlo validation:** DES validation adds warm-up assessment and scenario comparison. Convergence is measured across replications (independent simulation runs) rather than within a single run's iteration count.
+**Key difference from Monte Carlo validation:** DES validation adds warm-up
+assessment and scenario comparison. Convergence is measured across replications
+(independent simulation runs) rather than within a single run's iteration count.
 
 ---
 
 ## Section 1: Sanity Checks
 
-The purpose of sanity checks is to confirm that the code actually implements the spec. You're comparing simulated outputs against the input parameters from Template A to catch coding errors, distribution misconfigurations, and unit mismatches.
+The purpose of sanity checks is to confirm that the code actually implements the
+spec. You're comparing simulated outputs against the input parameters from
+Template A to catch coding errors, distribution misconfigurations, and unit
+mismatches.
 
 ### Arrival Rate Verification
 
-Do the simulated arrival rates match the rates specified in Template A? Measure across 20+ replications to average out sampling noise.
+Do the simulated arrival rates match the rates specified in Template A? Measure
+across 20+ replications to average out sampling noise.
 
 | Time Window | Expected Arrivals/hr | Simulated Arrivals/hr | Diff % | Pass? |
 |-------------|---------------------|----------------------|--------|-------|
@@ -23,11 +32,16 @@ Do the simulated arrival rates match the rates specified in Template A? Measure 
 | [Window 3] | [from spec] | [measured] | [%] | [Y/N] |
 | ... | ... | ... | ... | ... |
 
-**Pass criterion:** All windows within 10% of the specified rate. Deviations up to 10% are expected from sampling variability, especially with exponential interarrival times (coefficient of variation = 1). If any window exceeds 10%, investigate whether the rate parameter is using the wrong units (per-hour vs. per-minute is the most common error).
+**Pass criterion:** All windows within 10% of the specified rate. Deviations up
+to 10% are expected from sampling variability, especially with exponential
+interarrival times (coefficient of variation = 1). If any window exceeds 10%,
+investigate whether the rate parameter is using the wrong units (per-hour vs.
+per-minute is the most common error).
 
 ### Service Time Verification
 
-Do the simulated service times match the distribution parameters from Template A?
+Do the simulated service times match the distribution parameters from Template
+A?
 
 | Entity Category | Expected Mean | Simulated Mean | Diff % | Pass? |
 |----------------|--------------|----------------|--------|-------|
@@ -35,11 +49,19 @@ Do the simulated service times match the distribution parameters from Template A
 | [Category_2] | [from spec] | [measured] | [%] | [Y/N] |
 | [Category_3] | [from spec] | [measured] | [%] | [Y/N] |
 
-**Pass criterion:** All categories within 5% of the specified mean. Service time distributions with high variance (e.g., lognormal with large σ) may require more replications to converge. If a category is consistently biased in one direction, check whether the distribution parameterisation uses the log-space or real-space convention (this is the most frequent source of service time errors with lognormal distributions).
+**Pass criterion:** All categories within 5% of the specified mean. Service time
+distributions with high variance (e.g., lognormal with large σ) may require more
+replications to converge. If a category is consistently biased in one direction,
+check whether the distribution parameterisation uses the log-space or real-space
+convention (this is the most frequent source of service time errors with
+lognormal distributions).
 
 ### Analytical Benchmark
 
-Compare the bottleneck time window against a standard queueing theory approximation as an independent sanity check. Use M/M/c (exponential arrivals and service) or M/G/c (exponential arrivals, general service) depending on your service time distribution.
+Compare the bottleneck time window against a standard queueing theory
+approximation as an independent sanity check. Use M/M/c (exponential arrivals
+and service) or M/G/c (exponential arrivals, general service) depending on your
+service time distribution.
 
 | Metric | Queueing Theory | Simulated | Reasonable? |
 |--------|----------------|-----------|-------------|
@@ -77,7 +99,10 @@ and the model passes the sanity check.]
 
 ## Section 2: Warm-Up Assessment
 
-The warm-up period exists to remove the startup artifact from summary statistics. Every simulation starts from an artificial initial condition (empty queues, idle resources), and the first batch of entities experiences unrealistically short waits. The warm-up discards this transient.
+The warm-up period exists to remove the startup artifact from summary
+statistics. Every simulation starts from an artificial initial condition (empty
+queues, idle resources), and the first batch of entities experiences
+unrealistically short waits. The warm-up discards this transient.
 
 ### Context for your system type
 
@@ -103,14 +128,17 @@ Terminating systems (fixed start and end, like a single business day):
 
 ### Queue stabilization
 
-From a single baseline replication, report the queue length behavior during the warm-up period:
+From a single baseline replication, report the queue length behavior during the
+warm-up period:
 
 ```
 Queue rolling average (0 to [warm-up end]):     [value]
 Queue rolling average ([warm-up end] to [2× warm-up end]): [value]
 ```
 
-*The queue should reach its operating pattern within the warm-up period. "Operating pattern" does not mean steady state; it means the queue is responding to arrival dynamics rather than to the empty-system startup.*
+*The queue should reach its operating pattern within the warm-up period.
+"Operating pattern" does not mean steady state; it means the queue is responding
+to arrival dynamics rather than to the empty-system startup.*
 
 ### Sensitivity test
 
@@ -122,7 +150,10 @@ Do summary statistics change meaningfully if you extend the warm-up by 50%?
 | **[specified]** | **[value]** | **[value]** | **[value]** |
 | [1.5× specified] | [value] | [value] | [value] |
 
-**Pass criterion:** Extending the warm-up by 50% changes the primary KPI by less than 5%. If the change exceeds 5%, determine whether the warm-up is too short (startup artifact still present) or too long (discarding meaningful data from the period of interest).
+**Pass criterion:** Extending the warm-up by 50% changes the primary KPI by less
+than 5%. If the change exceeds 5%, determine whether the warm-up is too short
+(startup artifact still present) or too long (discarding meaningful data from
+the period of interest).
 
 ```
 Warm-up period specified: [N] minutes
@@ -134,7 +165,8 @@ Adequate? [Y/N: explain reasoning]
 
 ## Section 3: Convergence Across Replications
 
-Run increasing numbers of replications for the Baseline scenario. A metric is converged when doubling the replication count changes the mean by less than 2%.
+Run increasing numbers of replications for the Baseline scenario. A metric is
+converged when doubling the replication count changes the mean by less than 2%.
 
 | Replications | Mean Wait | [Primary Percentile] | Utilization | Stable? |
 |--------------|-----------|---------------------|-------------|---------|
@@ -161,13 +193,15 @@ Run increasing numbers of replications for the Baseline scenario. A metric is co
    D units, the CI half-width should be well under D/2.]
 ```
 
-**Final replication count:** [N]: [justify the choice. State the CI width for the primary KPI and confirm it's adequate for distinguishing scenarios.]
+**Final replication count:** [N]: [justify the choice. State the CI width for
+the primary KPI and confirm it's adequate for distinguishing scenarios.]
 
 ---
 
 ## Section 4: Scenario Comparison
 
-All results from [N] replications per scenario. Bold the best performer per metric.
+All results from [N] replications per scenario. Bold the best performer per
+metric.
 
 | Metric | Baseline | Scenario A | Scenario B | Scenario C |
 |--------|----------|-----------|-----------|-----------|
@@ -182,7 +216,8 @@ All results from [N] replications per scenario. Bold the best performer per metr
 
 ### Confidence interval overlap check
 
-Scenarios whose CIs overlap on the primary KPI may not be statistically distinguishable at the 95% level.
+Scenarios whose CIs overlap on the primary KPI may not be statistically
+distinguishable at the 95% level.
 
 | Comparison | CIs Overlap? | Interpretation |
 |-----------|-------------|----------------|
@@ -204,8 +239,8 @@ replication count.]
 
 ### Cost-effectiveness analysis
 
-| Scenario | Extra Cost vs. Baseline | Primary KPI Improvement | Cost per Unit Improved | Rating |
-|----------|------------------------|------------------------|----------------------|--------|
+| Scenario | Extra Cost | Primary KPI Improvement | Cost per Unit Improved | Rating |
+|----------|------------|-------------------------|------------------------|--------|
 | A | [+$X/day] | [−Y min or −Z%] | [$X/unit] | [Best / Moderate / Poor] |
 | B | [+$X/day] | [−Y min or −Z%] | [$X/unit] | [Rating] |
 | C | [+$X/day] | [−Y min or −Z%] | [$X/unit] | [Rating] |
@@ -239,7 +274,7 @@ of the runner-up. Avoid jargon. Use concrete numbers.]
 | Metric | Value | What It Means |
 |--------|-------|---------------|
 | Best scenario | [Name] | [One-line description] |
-| Primary KPI improvement | [Before → After (−X%)] | [Plain-language interpretation] |
+| Primary KPI improvement | [Before → After (−X%)] | [In plain language] |
 | Cost of improvement | [+$X/day or $X/period] | [What this buys] |
 | Abandonment change | [Before → After] | [Entities recovered per day] |
 | Cost-effectiveness | [$X per KPI-unit reduced] | [Best ratio of all scenarios] |
@@ -287,12 +322,16 @@ Before presenting results to the decision maker, confirm:
 - [ ] Arrival rates match spec targets within 10% across all time windows
 - [ ] Service time means match distribution parameters within 5%
 - [ ] Utilization aligns with queueing theory benchmark
-- [ ] Any divergence from queueing theory is explained (transient, non-exponential service, etc.)
-- [ ] Warm-up period removes startup artifact without discarding data from the period of interest
+- [ ] Any divergence from queueing theory is explained (transient,
+      non-exponential service, etc.)
+- [ ] Warm-up period removes startup artifact without discarding data from the
+      period of interest
 - [ ] Extending warm-up by 50% does not change the primary KPI by more than 5%
-- [ ] Chosen replication count produces a CI width narrow enough to distinguish between scenarios
+- [ ] Chosen replication count produces a CI width narrow enough to distinguish
+      between scenarios
 - [ ] Scenario rankings are stable across replication counts (no rank reversals)
-- [ ] All key scenario differences are assessed for statistical significance (CI overlap)
+- [ ] All key scenario differences are assessed for statistical significance (CI
+      overlap)
 - [ ] Cost-effectiveness calculated per unit of primary KPI improvement
 - [ ] Results framed as trade-offs with actionable recommendations
 - [ ] Limitations documented with directional impact on conclusions

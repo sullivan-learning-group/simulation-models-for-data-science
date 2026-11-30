@@ -2,9 +2,13 @@
 
 ## [Your Simulation Title]
 
-Everything the simulation needs to know about entities, resources, queues, and process flow. This completed specification is the authoritative reference for the SimPy code generated from DES Template B.
+Everything the simulation needs to know about entities, resources, queues, and
+process flow. This completed specification is the authoritative reference for
+the SimPy code generated from DES Template B.
 
-**Key difference from Monte Carlo specs:** Monte Carlo specifications define inputs and a formula. DES specifications define a process flow with resources, queues, and time-dependent behavior. The "model" is a process, not an equation.
+**Key difference from Monte Carlo specs:** Monte Carlo specifications define
+inputs and a formula. DES specifications define a process flow with resources,
+queues, and time-dependent behavior. The "model" is a process, not an equation.
 
 ---
 
@@ -68,13 +72,23 @@ Common categories to address:
 
 **Entity attributes:**
 
-| Attribute | Type | Description | Set When |
-|-----------|------|-------------|----------|
-| arrival_time | Float (minutes from start) | Clock time the entity enters the system | Arrival |
-| [attribute_2] | [Type: categorical, float, integer] | [What it represents and what it affects] | [Arrival / During service / etc.] |
-| [attribute_3] | [Type] | [Description] | [When assigned] |
+- **arrival_time**
+  - Type: Float (minutes from start)
+  - Description: Clock time the entity enters the system
+  - Set When: Arrival
+- **[attribute_2]**
+  - Type: [Type: categorical, float, integer]
+  - Description: [What it represents and what it affects]
+  - Set When: [Arrival / During service / etc.]
+- **[attribute_3]**
+  - Type: [Type]
+  - Description: [Description]
+  - Set When: [When assigned]
 
-*Include every attribute that influences routing, service time, or queue behavior. If an attribute determines which service time distribution to use, say so explicitly. If an attribute controls a balking or reneging decision, state the threshold or distribution here.*
+*Include every attribute that influences routing, service time, or queue
+behavior. If an attribute determines which service time distribution to use, say
+so explicitly. If an attribute controls a balking or reneging decision, state
+the threshold or distribution here.*
 
 ---
 
@@ -110,16 +124,23 @@ resource, queue, and service time distribution. Show routing logic
 between stages.]
 ```
 
-*The process flow is the single most important section of this template. Every decision point, every queue, every resource interaction must appear here. If the code generator has to guess about routing logic or recording rules, the spec is incomplete.*
+*The process flow is the single most important section of this template. Every
+decision point, every queue, every resource interaction must appear here. If the
+code generator has to guess about routing logic or recording rules, the spec is
+incomplete.*
 
 ---
 
 ## Section 4: Resource Definitions
 
-| Resource | Base Capacity | Schedule (if time-varying) | Notes |
-|----------|--------------|---------------------------|-------|
-| [Resource_1] | [integer] | [Yes/No: describe schedule] | [What this resource does, any constraints] |
-| [Resource_2] | [integer] | [Yes/No: describe schedule] | [Notes] |
+- **[Resource_1]**
+  - Base Capacity: [integer]
+  - Schedule (if time-varying): [Yes/No: describe schedule]
+  - Notes: [What this resource does, any constraints]
+- **[Resource_2]**
+  - Base Capacity: [integer]
+  - Schedule (if time-varying): [Yes/No: describe schedule]
+  - Notes: [Notes]
 
 **Baseline schedule:**
 
@@ -148,26 +169,34 @@ This calculation anchors all scenario cost comparisons.]
 
 ## Section 5: Arrival Process
 
-[Describe the arrival model. Most DES models use a non-homogeneous Poisson process (exponential interarrival times with rates that change by time window). State the distribution family, how rates were estimated, and the data source.]
+[Describe the arrival model. Most DES models use a non-homogeneous Poisson
+process (exponential interarrival times with rates that change by time window).
+State the distribution family, how rates were estimated, and the data source.]
 
-| Time Window | Arrival Rate (entities/hr) | Interarrival Distribution | Mean Interarrival (min) | Window Total |
-|-------------|---------------------------|--------------------------|-------------------------|-------------|
+| Time Window | Entities/hr | Interarrival Distribution | Mean (min) | Window Total |
+|-------------|-------------|---------------------------|------------|--------------|
 | [Window 1] | [rate] | [Distribution(params)] | [mean] | [total] |
 | [Window 2] | [rate] | [Distribution(params)] | [mean] | [total] |
 | [Window 3] | [rate] | [Distribution(params)] | [mean] | [total] |
 | ... | ... | ... | ... | ... |
 | **Total** | | | | **[daily total]** |
 
-**Calibration note:** [Explain how the arrival rates connect to your data source. If you have historical daily totals, confirm that the sum across windows matches. If the rates come from a sample period, state the period and any adjustments made.]
+**Calibration note:** [Explain how the arrival rates connect to your data
+source. If you have historical daily totals, confirm that the sum across windows
+matches. If the rates come from a sample period, state the period and any
+adjustments made.]
 
 ---
 
 ## Section 6: Service Process
 
-[Describe the service time model. State the distribution family and why it was chosen (e.g., "lognormal because service times are strictly positive and right-skewed"). State how parameters were estimated (time study, historical logs, expert judgment).]
+[Describe the service time model. State the distribution family and why it was
+chosen (e.g., "lognormal because service times are strictly positive and
+right-skewed"). State how parameters were estimated (time study, historical
+logs, expert judgment).]
 
-| Entity Category | Probability | Service Time Distribution | Mean (min) | Median (min) | Source |
-|----------------|------------|--------------------------|-----------|-------------|--------|
+| Category | Probability | Distribution | Mean (min) | Median (min) | Source |
+|----------|-------------|--------------|------------|--------------|--------|
 | [Category_1] | [p] | [Distribution(μ, σ)] | [mean] | [median] | [source] |
 | [Category_2] | [p] | [Distribution(μ, σ)] | [mean] | [median] | [source] |
 | [Category_3] | [p] | [Distribution(μ, σ)] | [mean] | [median] | [source] |
@@ -180,7 +209,9 @@ Service rate per resource unit: 60 / [weighted avg] = [rate] entities/hr
 Max throughput ([n] units):    [n × rate] entities/hr
 ```
 
-**Distribution choice justification:** [1 to 2 sentences explaining why this distribution family fits the data. Reference any goodness-of-fit tests, Q-Q plots, or domain knowledge that supports the choice.]
+**Distribution choice justification:** [1 to 2 sentences explaining why this
+distribution family fits the data. Reference any goodness-of-fit tests, Q-Q
+plots, or domain knowledge that supports the choice.]
 
 ---
 
@@ -198,7 +229,9 @@ Jockeying:            [If multiple queues exist, can entities switch?
                       State the rule or "Not applicable".]
 ```
 
-*If queue behavior is simple (FIFO, no balking, no reneging), this section is short. If you have complex patience models or priority classes, document every rule. The code generator needs unambiguous logic.*
+*If queue behavior is simple (FIFO, no balking, no reneging), this section is
+short. If you have complex patience models or priority classes, document every
+rule. The code generator needs unambiguous logic.*
 
 ---
 
@@ -221,18 +254,21 @@ Random seeds:    [Seeding strategy. Common approach: sequential from a
                  design changes, not random variation.]
 ```
 
-**Why [N] replications?** [Justify the replication count. How many entity-level observations does this produce? Is that sufficient for stable percentile estimates (P90, P95)? Template C will verify convergence by checking that doubling replications changes the mean by less than 2%.]
+**Why [N] replications?** [Justify the replication count. How many entity-level
+observations does this produce? Is that sufficient for stable percentile
+estimates (P90, P95)? Template C will verify convergence by checking that
+doubling replications changes the mean by less than 2%.]
 
 ---
 
 ## Section 9: Scenarios to Compare
 
-| Scenario | Description | What Changes | [Window 1] | [Window 2] | [Window 3] | Daily Cost |
-|----------|-------------|-------------|-----------|-----------|-----------|-----------|
-| Baseline | Current operations | Nothing (reference) | [config] | [config] | [config] | $[X] |
-| A: [name] | [description] | [specific change] | [config] | [config] | [config] | $[X] |
-| B: [name] | [description] | [specific change] | [config] | [config] | [config] | $[X] |
-| C: [name] | [description] | [specific change] | [config] | [config] | [config] | $[X] |
+| Scenario | Description | Changes | [Window 1] | [Window 2] | [Window 3] | Daily Cost |
+|----------|-------------|---------|------------|------------|------------|------------|
+| Baseline | Current operations | Nothing (reference) | [cfg] | [cfg] | [cfg] | $[X] |
+| A: [name] | [description] | [specific change] | [cfg] | [cfg] | [cfg] | $[X] |
+| B: [name] | [description] | [specific change] | [cfg] | [cfg] | [cfg] | $[X] |
+| C: [name] | [description] | [specific change] | [cfg] | [cfg] | [cfg] | $[X] |
 
 **Scenario design rationale:**
 
@@ -266,12 +302,13 @@ hand calculation, that divergence itself is informative.]
 
 ## Analytical Pre-Check
 
-Before running the simulation, verify the spec is internally consistent with quick hand calculations.
+Before running the simulation, verify the spec is internally consistent with
+quick hand calculations.
 
 **Utilization by window (Baseline):**
 
-| Window | Arrival Rate | Resources | Service Rate (per unit) | Utilization (ρ) | Interpretation |
-|--------|-------------|-----------|------------------------|----------------|----------------|
+| Window | Arrival Rate | Resources | Unit Service Rate | Util. (ρ) | Interpretation |
+|--------|--------------|-----------|-------------------|-----------|----------------|
 | [Window 1] | [rate] | [n] | [rate] | [ρ = λ/(n×μ)] | [Qualitative assessment] |
 | [Window 2] | [rate] | [n] | [rate] | [ρ] | [Assessment] |
 | ... | ... | ... | ... | ... | ... |
@@ -308,7 +345,9 @@ If any check fails, revise the spec before moving to Template B.]
 | [Resource costs] | [Source] | [Wage rates, overhead, etc.] |
 | [Revenue per entity] | [Source] | [Used for ROI calculations] |
 
-*Every number in the spec should trace back to a data source. If a number is an assumption rather than a measurement, say so. Decision makers need to know which inputs are grounded in data and which are judgment calls.*
+*Every number in the spec should trace back to a data source. If a number is an
+assumption rather than a measurement, say so. Decision makers need to know which
+inputs are grounded in data and which are judgment calls.*
 
 ---
 
@@ -316,7 +355,8 @@ If any check fails, revise the spec before moving to Template B.]
 
 Before moving to DES Template B (code generation), confirm:
 
-- [ ] Business question is precise and includes a measurable target and constraint
+- [ ] Business question is precise and includes a measurable target and
+      constraint
 - [ ] All KPIs defined with specific numeric targets
 - [ ] Entity type and all relevant attributes specified
 - [ ] Process flow documented with every decision point and recording rule
@@ -328,5 +368,6 @@ Before moving to DES Template B (code generation), confirm:
 - [ ] At least 3 scenarios defined with cost calculations
 - [ ] Analytical pre-check confirms internal consistency
 - [ ] Bottleneck utilization is high enough to produce observable queueing
-- [ ] Scenario interventions change utilization enough to produce measurable differences
+- [ ] Scenario interventions change utilization enough to produce measurable
+      differences
 - [ ] Data sources documented for every numeric input
