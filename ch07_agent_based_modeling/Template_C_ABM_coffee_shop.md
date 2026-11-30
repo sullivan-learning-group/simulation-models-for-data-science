@@ -69,7 +69,7 @@ Sections 1–2).
 
 | # | Pattern (from Element 1) | Observed? | Evidence |
 |---|--------------------------|-----------|----------|
-| 1 | Market share stabilizes after ~100 steps | **NO — stronger than stabilization: the market is frozen from day 1.** | Within-run CV of daily owner share ≤ 0.008 in *every* 50-day window, including days 0–50 (median 0). There is no transient. |
+| 1 | Market share stabilizes after ~100 steps | **NO — stronger than stabilization: the market is frozen from day 1.** | Within-run CV of daily owner share ≤ 0.008 in *every* 50-day window, including days 0–50 (median 0). Every window meets the 5% CV test, but only because the market never moved. The pattern predicts stabilization after a loyalty-formation period, and there is none. |
 | 2 | Price war emerges in some replications | **NO — 0 of 120 core runs; no shop changed price in any core run or in the delayed-entry probe.** | Price min = max = base price for every shop, every scenario. |
 | 3 | Spatial clustering of loyalty with contested boundaries | **YES (with caveat)** | Clear territories in the loyalty map (Figure: spatial_loyalty). Caveat: the pattern is static geometric sorting present from day 1, not a structure that *develops*. |
 | 4 | Quality positioning → narrower outcome range than competitive pricing | **NO** | Std of owner share: 0.041 (quality) vs. 0.038 (competitive). Without price wars there is no mechanism to widen the competitive-pricing range. |
@@ -191,19 +191,33 @@ owner's decision.
 **Spec revisions recommended by this validation (in priority order)**
 ```
 R1. Add decision stochasticity (a per-day taste shock in choose_shop, e.g.,
-    Normal(0, 0.1–0.2) or logit choice). Probe: restores churn and genuine
-    dynamics (late-run share CV 0.02–0.04 vs. 0.002). Without it, Patterns
-    1, 2, 4, and 5 are structurally unreachable. Update Element 4
-    (Stochasticity) and the choose_shop submodel.
+    Normal(0, 0.1–0.2) or logit choice). Probe (Normal shock, SD 0.1–0.2,
+    30 reps per setting): restores churn, but little of it at the low end.
+    Under quality positioning, the median share of customers buying on
+    consecutive days who switched shops late in the run is 0.4–6.9% with a
+    simultaneous start and 1.0–8.8% with day-120 entry. Median CV of the
+    owner's daily share over the last 90 days is 0.01–0.04 and 0.02–0.04,
+    versus about 0 without the shock. Pattern 1 also needs day-120 entry:
+    at SD 0.1 and 0.15, CV exceeds 5% in the first 50 days after opening
+    in at least 29 of 30 runs, then stays below it in all 30. At SD 0.2,
+    10 of 30 quality runs exceed 5% in some 50-day window after day 100
+    from opening. The shock alone does not produce Pattern 2 (0 price wars
+    in 630 shocked runs, including the delayed-entry ones), Pattern 4, or
+    Pattern 5. Update Element 4 (Stochasticity) and the choose_shop
+    submodel.
 R2. Model entry explicitly: burn in the incumbents, then activate the owner
     mid-run (entry_step). Changes the headline answer by ~10 points and makes
     "entry into an established market" — the business question — the thing
     actually simulated. Update Elements 3 and 5, Section 8.
-R3. Redesign the adaptation trigger. The month-over-month revenue-drop trigger
-    never fires under the variants probed; loyalty_weight 0.3 is a moat no feasible
-    price/quality gap can cross, so demand shocks large enough to trigger it
-    cannot occur. Consider comparing revenue to a pre-entry reference or a
-    cumulative benchmark, and revisit the loyalty/price scale ratio.
+R3. Redesign the adaptation trigger. Without the R1 taste shock, the
+    month-over-month revenue-drop trigger never fires in the core runs or
+    the delayed-entry probe; loyalty_weight 0.3 acts as a moat that the
+    price and quality gaps tested here do not cross. With the shock, it
+    still never fires under a simultaneous start. With the shock and
+    day-120 entry, the chain cuts its price in 3–11 of 30 quality runs and
+    11–19 of 30 competitive runs, but no price war follows. Consider
+    comparing revenue to a pre-entry reference or a cumulative benchmark,
+    and revisit the loyalty/price scale ratio.
 R4. Resolve the market-size geometry: max_distance (mean 8 cells) on a 50×50
     grid strands 43% of customers. Probe with mean 15 shows the utility
     distance cost then binds instead (skip stays ~60%). Decide the intended

@@ -4,7 +4,7 @@ Paste your completed ODD-based Template A into this prompt and hand it to your A
 
 **Key difference from previous Template B's:** Requests Mesa model code with agent subclasses rather than a sampling loop (MC), SimPy processes (DES), or ODE functions (SD). Must specify both model-level and agent-level data collection.
 
-**Key difference from the pre-ODD version of this template:** The prompt no longer has to restate the model's architecture in its own words — the ODD spec already implies it. ODD elements map almost mechanically onto Mesa code, which means the prompt's job shrinks to enforcing that mapping and the spec's explicit decisions (scheduling order, sensing restrictions, parameter values) rather than describing the model a second time. Anything a spec states twice will eventually be stated inconsistently.
+**How the prompt uses the spec:** The prompt doesn't restate the model's architecture in its own words, because the ODD spec already implies it. ODD elements map almost mechanically onto Mesa code, so the prompt's job is to enforce that mapping and the spec's explicit decisions (scheduling order, sensing restrictions, parameter values) rather than describe the model a second time. Anything a spec states twice will eventually be stated inconsistently.
 
 ## The ODD → Mesa Mapping
 
@@ -15,7 +15,7 @@ This mapping is the reason an ODD spec generates better code than a free-form de
 | 2. Entities and state variables | `mesa.Agent` subclasses; attributes and state variables become instance attributes |
 | 3. Process overview and scheduling | The body of `Model.step()` — same processes, same order |
 | 4. Design concepts: Sensing | What each agent method is *allowed to read* — enforce as access discipline |
-| 4. Design concepts: Stochasticity | Every random draw routed through one seeded RNG per replication |
+| 4. Design concepts: Stochasticity | Every random draw routed through generators seeded from the replication's seed |
 | 4. Design concepts: Observation | `DataCollector` configuration |
 | 5. Initialization | `Model.__init__` |
 | 6. Input data | File/config loading (or nothing) |
@@ -34,7 +34,8 @@ following ODD specification.
 ODD SPECIFICATION
 ===============================================================
 
-[Paste completed ODD-based Template A here, Sections 0–8]
+[Paste completed ODD-based Template A here: Section 0,
+Elements 1–7, and Section 8]
 
 ===============================================================
 TECHNICAL REQUIREMENTS
@@ -44,7 +45,8 @@ Libraries: mesa, numpy, pandas, matplotlib
 Python: [version]
 Random seeds: as specified in Section 8 of the spec. Route ALL
 randomness (agent draws, activation order, tie-breaking, event
-triggers) through a single seeded RNG per replication.
+triggers) through random generators seeded from the
+replication's seed. Do not use unseeded or module-level calls.
 
 ===============================================================
 CODE ARCHITECTURE — FOLLOW THE ODD MAPPING
@@ -77,7 +79,7 @@ CODE ARCHITECTURE — FOLLOW THE ODD MAPPING
    any end-of-run-only outputs.
 
 7. run_scenario(scenario_config, n_replications, base_seed):
-   outer replication loop per Section 8, one RNG per replication,
+   outer replication loop per Section 8, one seed per replication,
    returns per-replication DataFrames.
 
 8. analyze_replications(results_list): cross-replication summary
@@ -114,7 +116,8 @@ The ODD mapping gives you a review checklist for free. Walk the mapping table to
 [ ] No sensing leaks: search each agent method for reads the spec
     forbids (the most common AI code-generation error in ABMs —
     e.g., a shop reading a competitor's price)
-[ ] All randomness flows from the per-replication seeded RNG
+[ ] All randomness flows from generators seeded from the
+    replication's seed
     (search for unseeded random / np.random module-level calls)
 [ ] DataCollector matches the Element 4 Observation list
 [ ] The assistant's "ambiguities" list is empty or resolved in the spec

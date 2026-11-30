@@ -134,7 +134,7 @@ Spatial extent:        [e.g., 50×50 cells ≈ 1 km² neighborhood]
 
 ## Element 3: Process Overview and Scheduling
 
-What happens each time step, in what order. This element is the skeleton of the model's `step()` method, and it forces decisions the previous version of this template left implicit: Does state decay before or after agents act? Do adaptive agents respond before or after the entities they respond to have moved? Ordering changes results — decide it here, not in the code.
+What happens each time step, in what order. This element is the skeleton of the model's `step()` method, and it forces decisions that are easy to leave implicit: Does state decay before or after agents act? Do adaptive agents respond before or after the entities they respond to have moved? Ordering changes results — decide it here, not in the code.
 
 Name each process; each named process gets a full definition in Element 7 (Submodels), and each becomes a separately named method in the generated code.
 

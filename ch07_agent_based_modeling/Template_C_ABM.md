@@ -4,7 +4,7 @@ Run these checks after your model produces results. ABM validation operates at t
 
 **Key difference from previous Template C's:** Adds micro-level agent tracing (verify behavioral rules work as coded), macro-level emergence validation, and sensitivity to population size. Replication analysis is critical because ABM outcomes are inherently stochastic even when the model is correctly specified.
 
-**Key difference from the pre-ODD version of this template:** The spec now does half the validation work for you. Micro-verification becomes *submodel verification* — each named submodel in Element 7 is a separately testable method, so traces map one-to-one onto spec sections. Macro-validation becomes *pattern-oriented validation* — the table below pulls its rows directly from the patterns declared in Element 1, closing the loop the spec opened: Template A declares the patterns, Template C checks them. If you find yourself validating against a pattern that isn't in Element 1, update the spec first.
+**How this template uses the spec:** The spec does half the validation work for you. Micro-verification becomes *submodel verification* — each named submodel in Element 7 is a separately testable method, so traces map one-to-one onto spec sections. Macro-validation becomes *pattern-oriented validation* — the table below pulls its rows directly from the patterns declared in Element 1, closing the loop the spec opened: Template A declares the patterns, Template C checks them. If you find yourself validating against a pattern that isn't in Element 1, update the spec first.
 
 ## Section 1: Submodel Verification (Micro Level)
 
@@ -36,9 +36,12 @@ Sensing: do agent methods read ONLY state the Element 4 Sensing
   section permits? (Inspect each agent method's reads; the most
   common leak is an agent reading another agent's private state.)
                                                          [Y/N]
-Stochasticity: does every random draw flow from the per-replication
-  seeded RNG? (Search for module-level random calls.)    [Y/N]
+Stochasticity: does every random draw flow from generators seeded
+  from the replication's seed? (Search for module-level
+  random calls.)                                         [Y/N]
 Reproducibility: does the same seed produce identical output twice?
+                                                         [Y/N]
+Seed sensitivity: does a different seed change the output?
                                                          [Y/N]
 Parameters: do the values in code match every Element 7 parameter
   table?                                                 [Y/N]

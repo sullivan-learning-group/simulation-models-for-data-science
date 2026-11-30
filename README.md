@@ -26,7 +26,7 @@ The Monte Carlo chapter uses a single specification template, along with an inte
 
 ## Running the code
 
-The scripts need Python 3.10 or later. Install the dependencies with:
+The scripts need Python 3.11 or later. Install the dependencies with:
 
 ```bash
 pip install -r requirements.txt
