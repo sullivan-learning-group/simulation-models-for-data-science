@@ -56,7 +56,7 @@ limitation.
 [options="header"]
 |===
 | Stock | Problem | Fix
-| brand_reputation | Starts at 55, target is 76.5, so it climbs on its own; baseline reaches 449 customers and $1,222/month net cash, failing two reference rows | Start at 76.5
+| brand_reputation | Starts at 55, target is 76.5, so it climbs on its own; with `reference_reputation` also at 55, baseline reaches 449 customers and averages $1,222/month net cash, failing two reference rows | Start at 76.5
 | wom_smoothed | Starting at zero produces a spurious 6-week dip in every run | Start at equilibrium, 4.6 customers/month
 |===
 
@@ -140,8 +140,9 @@ disabling B1 moves the endpoint by 18 customers. B1 is present but inert.
 |===
 
 *Verdict:* the conclusion rests on the wait-pressure ramp location and the
-reputation initialization. Neither is measured. The remaining weights matter less
-than the behavioral parameters in section 7.
+reputation initialization. Neither is measured. Of the weights, `w_equipment` and
+`w_staff` matter less than most of the behavioral parameters in section 7. The
+satisfaction weights matter more; see 7a.
 
 '''
 
@@ -178,8 +179,10 @@ holds price flat.
 Swept alone across their ranges in Specification A, section 9, they swing the
 output by 66.0, 60.3, and 59.1 customers, more than `target_load_per_fte`. The
 three weights sum to 1, so changing one alone raises or lowers satisfaction as
-a whole as well as the balance among its parts. They are treated as structural
-and are not in the Sobol set.
+a whole as well as the balance among its parts. They are held fixed
+and are not in the Sobol set. Two parameters outside the table also outrank
+`conversion_rate`: `staff_experience`, with a swing of 25.1 customers, and
+`equipment_level_upgraded`, with 23.0.
 
 ===== 7b. Global sensitivity
 
