@@ -149,7 +149,9 @@ than the behavioral parameters in section 7.
 
 ===== 7a. One-at-a-time
 
-Output: Scenario A customer base at month 24. Base 447.
+Output: Scenario A customer base at month 24. Base 447. The table ranks the
+nine parameters in the Sobol set (Specification A, section 16) and
+`value_sensitivity`.
 
 [options="header"]
 |===
@@ -172,6 +174,13 @@ ceiling. `target_load_per_fte` is asymmetric because staffing already clips to
 the ceiling below 100. The two price parameters read zero because Scenario A
 holds price flat.
 
+*Not ranked:* the satisfaction weights `w_service`, `w_value`, and `w_wait`.
+Swept alone across their ranges in Specification A, section 9, they swing the
+output by 66.0, 60.3, and 59.1 customers, more than `target_load_per_fte`. The
+three weights sum to 1, so changing one alone raises or lowers satisfaction as
+a whole as well as the balance among its parts. They are treated as structural
+and are not in the Sobol set.
+
 ===== 7b. Global sensitivity
 
 ----
@@ -181,7 +190,9 @@ Parameters varied: base_acquisition, target_load_per_fte, customers_per_fte,
                    wom_coefficient, conversion_rate, base_churn,
                    price_sensitivity, wom_delay, retention_strength
 OAT top-five
-missing from set?  N. An earlier six-parameter set omitted OAT ranks 1, 2, and 4
+missing from set?  N among the ranked parameters. An earlier six-parameter set
+                   omitted OAT ranks 1, 2, and 4. The satisfaction weights are
+                   excluded; see 7a
 ----
 
 [options="header"]
