@@ -1,7 +1,7 @@
 [[sd_coffeeshop_b]]
 === SD Specification B: Coffee Shop Code Generation Prompt
 
-This is the completed SD Template B for the coffee shop loyalty and growth model in <<ch06>>. It was used with Claude Opus 5 to generate _coffee_shop_sd.py_.
+This is SD Template B, completed for the coffee shop loyalty and growth model in <<ch06>>. It was used with Claude Opus 5 to generate _coffee_shop_sd.py_.
 
 ....
 Generate a system dynamics simulation in Python based on the
@@ -12,7 +12,7 @@ SYSTEM STRUCTURE SPEC
 ===============================================================
 
   *** Omitted for brevity. The contents of SD Specification A
-      goes here ***
+      go here ***
 
 ===============================================================
 TECHNICAL REQUIREMENTS

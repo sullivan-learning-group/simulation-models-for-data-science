@@ -1,7 +1,7 @@
 [[sd_coffeeshop_a]]
 === SD Specification A: Coffee Shop System Structure Spec
 
-This is the completed SD Template A for the coffee shop loyalty and growth model in <<ch06>>. It describes the model in both business language and equations, so a modeler and a shop owner can read the same document and come away with the same understanding of what is being simulated.
+This is SD Template A, completed for the coffee shop loyalty and growth model in <<ch06>>. It describes the model in both business language and equations, so a modeler and a shop owner can read the same document and come away with the same understanding of what is being simulated.
 
 Unlike the Monte Carlo and DES specifications, there are no distributions or individual entities here. The structure is carried by stocks, flows, feedback loops, and delays, and the behavior follows from the equations that connect them.
 

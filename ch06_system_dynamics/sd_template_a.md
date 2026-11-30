@@ -2,7 +2,7 @@
 
 Template A tells you what the system is made of and what the numbers behind it
 are. Fill in every section before you hand the spec to Template B. Structure
-alone won't run: a stock and flow diagram with no values attached produces no
+alone won't run: a stock-and-flow diagram with no values attached produces no
 trajectory, and a code generator handed an incomplete spec invents the missing
 numbers silently. Those invented numbers then decide the answer, including the
 payback month, which lever wins, and whether the reinforcing loop runs away or

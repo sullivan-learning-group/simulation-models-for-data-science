@@ -3,10 +3,10 @@
 Paste your completed SD Template A into this prompt and hand it to your AI
 assistant.
 
-**Key difference from MC and DES Template B:** Requests an ODE-based model
-function compatible with `solve_ivp` rather than a sampling loop (MC) or SimPy
-event-driven code (DES). Scenario comparison involves parameter sweeps rather
-than replication-based confidence intervals.
+**Key difference from Monte Carlo and DES code generation:** Requests an
+ODE-based model function compatible with `solve_ivp` rather than a sampling loop
+(Monte Carlo) or SimPy event-driven code (DES). Scenario comparison involves
+parameter sweeps rather than replication-based confidence intervals.
 
 Template A carries the numbers, so this prompt no longer has to say "pick
 reasonable values." Sections 9 through 16 of the spec map onto specific

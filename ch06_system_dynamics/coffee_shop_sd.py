@@ -586,7 +586,7 @@ def _payback_month(scen_df: pd.DataFrame, base_df: pd.DataFrame,
 
 def compare_scenarios(scenario_dict: dict = None, base_params: dict = None,
                       outdir: str = ".", verbose: bool = True):
-    """Run every scenario in section 18, plot overlays, summarise."""
+    """Run every scenario in section 18, plot overlays, summarize."""
     base_params = base_params or default_params()
     scenario_dict = scenario_dict or scenario_definitions()
 

@@ -1,15 +1,15 @@
 # SD Template C: Validation and Results
 
 Run these checks after your model produces results. System dynamics validation is
-fundamentally different from MC and DES: the model is deterministic, so there are
-no confidence intervals or convergence checks. Instead, validate the structure
-first, then the behavior.
+fundamentally different from Monte Carlo and DES: the model is deterministic, so
+there are no confidence intervals or convergence checks. Instead, validate the
+structure first, then the behavior.
 
-**Key difference from MC and DES Template C:** Adds structural validation (does
-the model have the right feedback loops?) and dimensional consistency checks.
-Replaces convergence checks (not applicable, since SD models are deterministic)
-with extreme condition tests. Scenario comparison uses time-series trajectories
-rather than output distributions.
+**Key difference from Monte Carlo and DES validation:** Adds structural
+validation (does the model have the right feedback loops?) and dimensional
+consistency checks. Replaces convergence checks (not applicable, since SD models
+are deterministic) with extreme condition tests. Scenario comparison uses
+time-series trajectories rather than output distributions.
 
 Template A's closure checklist hands three things to this template: the list of
 parameters marked **Structural**, the expected loop dominance table, and the
@@ -24,13 +24,13 @@ Review with a domain expert. The goal: does the model capture the feedback
 dynamics that actually drive the system?
 
 ```
-Are all important feedback loops represented?      [Y/N — list any missing]
-Are any loops included that shouldn't be?          [Y/N — list any spurious]
+Are all important feedback loops represented?      [Y/N: list any missing]
+Are any loops included that shouldn't be?          [Y/N: list any spurious]
 Do stock definitions match real accumulations?     [Y/N]
-Are delay estimates reasonable?                    [Y/N — note any contested]
+Are delay estimates reasonable?                    [Y/N: note any contested]
 Does the boundary (endogenous/exogenous/excluded)
-match the expert's mental model?                   [Y/N — note any disputes]
-Archetype identified in Template A still fits?     [Y/N — name the archetype]
+match the expert's mental model?                   [Y/N: note any disputes]
+Archetype identified in Template A still fits?     [Y/N: name the archetype]
 Which constraint from Template A section 11 binds,
 and for how much of the horizon?                   [name it and give the share]
 Domain expert sign-off:                            [Name / Date / Notes]
@@ -68,7 +68,7 @@ review:
 
 ```python
 assert all(p.unit == model.time_unit for p in delay_params), \
-    "Delay parameter unit mismatch — convert to model time unit before solve_ivp"
+    "Delay parameter unit mismatch: convert to model time unit before solve_ivp"
 ```
 
 **Initialization check.** Every delay stock starts at the equilibrium value
@@ -79,7 +79,7 @@ artifact of the initial condition.
 
 ```python
 assert abs(target(initial_state, baseline_params) - initial_state[stock]) < tol, \
-    "Stock does not start at rest under baseline inputs — the baseline will drift"
+    "Stock does not start at rest under baseline inputs: the baseline will drift"
 ```
 
 ---
@@ -128,8 +128,8 @@ Reference mode 1
   Triggering inputs:             [e.g., price_change = +10% at t = 0]
   Observed outcome:              [e.g., traffic dipped ~8% by June]
   Model prediction:              [e.g., customer_base drops 7.5% over 3 months]
-  Qualitative match?             [Y/N — does the shape match?]
-  Quantitative match?            [Y/N — within 20% of observed magnitude?]
+  Qualitative match?             [Y/N: does the shape match?]
+  Quantitative match?            [Y/N: within 20% of observed magnitude?]
 ```
 
 Reproducing the qualitative pattern (dip-and-recover, gradual decline,
@@ -209,15 +209,15 @@ similar range, since interactions may be masking the real driver.
 |-----------|-------------|--------|--------|
 | Latin Hypercube Sampling (LHS) | Quick exploration with N runs | `scipy.stats.qmc.LatinHypercube` or `SALib.sample.latin` | Regression on input → output |
 | Sobol indices | Rigorous variance decomposition | `SALib.analyze.sobol` | First-order + total-order indices per parameter |
-| MC wrapper (Chapter 4 pattern) | Quantify outcome uncertainty | `numpy.random` + scenario loop | Median + percentile envelope per scenario |
+| Monte Carlo wrapper (Chapter 4 pattern) | Quantify outcome uncertainty | `numpy.random` + scenario loop | Median + percentile envelope per scenario |
 
 ```
-Global sensitivity method used:    [LHS / Sobol / MC wrapper]
+Global sensitivity method used:    [LHS / Sobol / Monte Carlo wrapper]
 Number of runs:                    [e.g., 1,000]
 Parameters varied:                 [list]
 Top drivers by total-order index:  [parameter: index value]
 Any OAT top-five parameter missing
-from the sampled set?              [Y/N — if Y, the global analysis is
+from the sampled set?              [Y/N: if Y, the global analysis is
                                    measuring the wrong thing; fix section 16
                                    of Template A and re-run]
 ```
@@ -253,7 +253,7 @@ Compare trajectories at key time points.
 | [Primary stock] @ 24 mo | | | | |
 | Monthly revenue @ 24 mo | | | | |
 | Cash reserves @ 24 mo | | | | |
-| Investment payback month | — | | — | |
+| Investment payback month | n/a | | n/a | |
 | **Equilibrium (if reached)** | | | | |
 
 Note crossover points: when does Scenario A surpass the baseline? When does the
