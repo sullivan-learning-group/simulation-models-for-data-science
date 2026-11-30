@@ -25,13 +25,16 @@ shape: "If we do X, how does that affect Y over Z months?"]
 Pick one time unit and hold every flow, delay, and rate to it. Mixed units are
 the most common source of silent error in system dynamics code.
 
-| Setting | Value | Notes |
-|---------|-------|-------|
-| Model time unit | [days / weeks / months / years] | Every flow is units/time unit; every delay constant is in the same unit |
-| Horizon | [n time units] | Long enough for the slowest loop to close |
-| Reporting interval | [n] | Integration is continuous; this is the output grid |
-| Conversion factor | [e.g. 1 month = 4.33 weeks] | Apply to anything stated in another unit before it reaches the solver |
-| Discontinuity times | [list every time a step, pulse, or switch lands] | The solver needs a step size small enough to resolve them |
+- **Model time unit:** [days / weeks / months / years]
+  Every flow is units/time unit; every delay constant is in the same unit
+- **Horizon:** [n time units]
+  Long enough for the slowest loop to close
+- **Reporting interval:** [n]
+  Integration is continuous; this is the output grid
+- **Conversion factor:** [e.g. 1 month = 4.33 weeks]
+  Apply to anything stated in another unit before it reaches the solver
+- **Discontinuity times:** [list every time a step, pulse, or switch lands]
+  The solver needs a step size small enough to resolve them
 
 Declaring the discontinuity times matters more than it looks. A solver with
 adaptive stepping will happily step over a one-time event and miss it entirely.
@@ -211,8 +214,8 @@ spurious dip at the beginning of the run that has nothing to do with the system
 and everything to do with the initialization. Start it at its equilibrium value
 and the first period behaves.
 
-| Delay | Type | Duration (source unit) | Duration (model unit) | Implementation | Initial value of the delay stock |
-|-------|------|------------------------|-----------------------|----------------|--------------------------------|
+| Delay | Type | Duration (source) | Duration (model) | Implementation | Initial value |
+|-------|------|-------------------|------------------|----------------|---------------|
 | | Information / Material | | | SMOOTH, 1st order | |
 | | | | | | |
 

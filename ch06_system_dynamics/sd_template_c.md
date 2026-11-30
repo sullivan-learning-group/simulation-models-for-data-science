@@ -94,7 +94,7 @@ Set parameters to extreme values and verify the model behaves sensibly.
 | No churn | churn_fraction = 0 | Stock grows without bound | | Y/N |
 | Zero delay | all delays → 0 | System reaches steady state immediately | | Y/N |
 | Extreme price hike | price_change = +100% | Rapid customer loss | | Y/N |
-| Infinite capacity | balancing-loop pressure = 0 | Balancing loop inactive, reinforcing loop dominates | | Y/N |
+| Infinite capacity | balancing-loop pressure = 0 | B inactive, R dominates | | Y/N |
 
 If any test fails, the model structure or equations contain an error.
 
@@ -169,8 +169,8 @@ so the model would behave the way the reference mode says it should. Each one is
 a conclusion you assumed rather than derived, and each one belongs in the
 limitations.
 
-| Structural parameter | Value | What it encodes | How much the conclusion moves across its plausible range |
-|---------------------|-------|-----------------|---------------------------------------------------------|
+| Structural parameter | Value | What it encodes | Effect across plausible range |
+|----------------------|-------|-----------------|-------------------------------|
 | | | | |
 | | | | |
 
@@ -205,11 +205,15 @@ Vary many parameters simultaneously across their plausible ranges and decompose
 output variance by source. Use this when OAT shows several parameters in a
 similar range, since interactions may be masking the real driver.
 
-| Technique | When to Use | Python | Output |
-|-----------|-------------|--------|--------|
-| Latin Hypercube Sampling (LHS) | Quick exploration with N runs | `scipy.stats.qmc.LatinHypercube` or `SALib.sample.latin` | Regression on input → output |
-| Sobol indices | Rigorous variance decomposition | `SALib.analyze.sobol` | First-order + total-order indices per parameter |
-| Monte Carlo wrapper (Chapter 4 pattern) | Quantify outcome uncertainty | `numpy.random` + scenario loop | Median + percentile envelope per scenario |
+- **Latin Hypercube Sampling (LHS):** Quick exploration with N runs
+  - Python: `scipy.stats.qmc.LatinHypercube` or `SALib.sample.latin`
+  - Output: Regression on input → output
+- **Sobol indices:** Rigorous variance decomposition
+  - Python: `SALib.analyze.sobol`
+  - Output: First-order + total-order indices per parameter
+- **Monte Carlo wrapper (Chapter 4 pattern):** Quantify outcome uncertainty
+  - Python: `numpy.random` + scenario loop
+  - Output: Median + percentile envelope per scenario
 
 ```
 Global sensitivity method used:    [LHS / Sobol / Monte Carlo wrapper]
@@ -235,7 +239,10 @@ Unique to SD. Test what happens when a *loop* is weaker, stronger, or absent.
 |------|-----------|--------|---------------|
 | | Coupling × 0.5 | | |
 | | Coupling × 2.0 | | |
-| | Disabled (coefficient = 0) | | If qualitative behavior is unchanged, this loop isn't doing the work you thought |
+| | Disabled (coefficient = 0) | | |
+
+Disabled row: If qualitative behavior is unchanged, this loop isn't doing the
+work you thought.
 
 **Structural finding:** [E.g., "Disabling B1 entirely lifts the 24-month endpoint
 by 63 customers, confirming B1 is the active brake."]
