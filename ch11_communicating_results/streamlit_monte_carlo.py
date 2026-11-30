@@ -42,10 +42,10 @@ risk_event = st.sidebar.selectbox(
 )
 
 # --- Run simulation ---
-np.random.seed(42)
+rng = np.random.default_rng(42)
 
-labor = np.random.normal(labor_mean, labor_std, n_simulations)
-materials = np.random.normal(materials_mean, materials_std, n_simulations)
+labor = rng.normal(labor_mean, labor_std, n_simulations)
+materials = rng.normal(materials_mean, materials_std, n_simulations)
 total_cost = labor + materials
 
 # Apply risk scenario
@@ -72,19 +72,20 @@ ax.axvline(budget_threshold, color="#D94A4A", linewidth=2, linestyle="--",
 
 # Shade the over-budget region
 over_budget_pct = (total_cost > budget_threshold).mean() * 100
-ax.fill_betweenx(
-    [0, ax.get_ylim()[1] * 0.9],
-    budget_threshold, total_cost.max(),
-    color="#D94A4A", alpha=0.12
-)
+if budget_threshold < total_cost.max():
+    ax.axvspan(budget_threshold, total_cost.max(), ymax=0.9,
+               color="#D94A4A", alpha=0.12)
 
 ax.set_xlabel("Total Project Cost ($K)")
 ax.set_ylabel("Frequency")
 ax.set_title("Simulated Cost Distribution")
 ax.legend()
+label_right = budget_threshold < total_cost.max() - 90
 ax.text(
-    budget_threshold + 10, ax.get_ylim()[1] * 0.75,
+    budget_threshold + (10 if label_right else -10),
+    ax.get_ylim()[1] * 0.75,
     f"{over_budget_pct:.1f}% over budget",
+    ha="left" if label_right else "right",
     color="#D94A4A", fontsize=11, fontweight="bold"
 )
 

@@ -167,11 +167,12 @@ def update_dashboard(n_sims, labor_mu, labor_sig,
         annotation_font_color="#D94A4A",
     )
 
-    # Shade over-budget region
-    fig.add_vrect(
-        x0=threshold, x1=total.max(),
-        fillcolor="#D94A4A", opacity=0.08, line_width=0,
-    )
+    # Shade the over-budget region, if any simulated cost reaches it
+    if threshold < total.max():
+        fig.add_vrect(
+            x0=threshold, x1=total.max(),
+            fillcolor="#D94A4A", opacity=0.08, line_width=0,
+        )
 
     fig.update_layout(
         title="Simulated Cost Distribution",
@@ -212,4 +213,4 @@ def update_dashboard(n_sims, labor_mu, labor_sig,
 
 # ── Run server ───────────────────────────────────────────────────────
 if __name__ == "__main__":
-    app.run(debug=True)
+    app.run(debug=False)
