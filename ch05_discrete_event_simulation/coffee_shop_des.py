@@ -240,8 +240,8 @@ def entity_generator(
     """
     Generate customer arrivals using time-varying Poisson process.
 
-    Uses thinning: inter-arrival time drawn from exponential with the
-    *current* window's rate.  Rate changes are checked after each arrival.
+    Each inter-arrival time is drawn from an exponential distribution with
+    the *current* window's rate.  Rate changes are checked after each arrival.
     """
     customer_id = 0
     while True:
@@ -274,11 +274,12 @@ def staffing_manager(
     Adjust the barista resource capacity according to the scenario's
     staffing schedule.  Runs as a background SimPy process.
 
-    SimPy's Resource doesn't support dynamic capacity changes natively,
-    so we use a PriorityResource workaround — but the simplest robust
-    approach is to manage capacity via the resource's `_capacity` attribute
-    combined with releasing phantom requests.  Here we take the cleaner
-    approach of checking capacity at each schedule boundary.
+    SimPy's Resource has no public way to change capacity during a run, so
+    this sets the private `_capacity` attribute at each schedule boundary and
+    calls the private `_trigger_put` to start any waiting requests that now
+    fit. When capacity falls, services in progress finish first. Private
+    attributes can change between SimPy releases, so check this function if
+    you upgrade.
     """
     for start, end, n in scenario.staffing_schedule:
         # wait until the start of this window
@@ -334,7 +335,7 @@ def run_single_replication(
 
 
 def summarize_replication(df: pd.DataFrame, scenario: Scenario) -> dict:
-    """Compute summary statistics for one replication (post-warmup)."""
+    """Compute summary statistics for one replication."""
     # filter out warmup period
     df_warm = df[df["arrival_time"] >= WARMUP].copy()
     served = df_warm[df_warm["outcome"] == "served"]
