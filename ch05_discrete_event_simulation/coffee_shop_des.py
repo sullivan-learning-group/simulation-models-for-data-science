@@ -3,18 +3,18 @@ Coffee Shop Staffing Simulation — Discrete Event Simulation with SimPy
 ======================================================================
 
 Business question:
-    What staffing configuration minimises customer wait time during the
-    morning rush while keeping daily labour cost under $350?
+    What staffing configuration minimizes customer wait time during the
+    morning rush while keeping daily labor cost under $350?
 
 Primary KPI : P90 wait time (target < 5 min)
-Secondary   : mean wait, walkaway rate, barista utilisation
-Cost metric : daily labour cost = barista-hours × $17/hr
+Secondary   : mean wait, walkaway rate, barista utilization
+Cost metric : daily labor cost = barista-hours × $17/hr
 
 Four scenarios are compared:
     Baseline   — current operations (2 / 2 / 1 baristas)
     A (Rush)   — +1 barista during 7–9 AM only
     B (Full)   — +1 barista in every window
-    C (Process)— 15% faster service 7–9 AM, no extra labour
+    C (Process)— 15% faster service 7–9 AM, no extra labor
 """
 
 # ── imports ──────────────────────────────────────────────────────────
@@ -318,7 +318,7 @@ def run_single_replication(
     # ── background process: record queue length every minute ─────────
     def queue_monitor(env, resource, trace):
         while True:
-            trace.append((env.now, len(resource.queue) + resource.count))
+            trace.append((env.now, len(resource.queue)))
             yield env.timeout(1)  # sample every minute
 
     env.process(queue_monitor(env, baristas, queue_trace))
@@ -333,7 +333,7 @@ def run_single_replication(
     return df, queue_trace
 
 
-def summarise_replication(df: pd.DataFrame, scenario: Scenario) -> dict:
+def summarize_replication(df: pd.DataFrame, scenario: Scenario) -> dict:
     """Compute summary statistics for one replication (post-warmup)."""
     # filter out warmup period
     df_warm = df[df["arrival_time"] >= WARMUP].copy()
@@ -359,14 +359,16 @@ def summarise_replication(df: pd.DataFrame, scenario: Scenario) -> dict:
         "daily_cost": scenario.daily_cost,
     }
 
-    # ── utilisation by time window ───────────────────────────────────
-    # Utilisation = time baristas are busy / (n_baristas × window_duration)
+    # ── utilization by time window ───────────────────────────────────
+    # Utilization = time baristas are busy / barista time available.
+    # Only customers who arrive after the warm-up are counted, so the
+    # warm-up minutes are left out of the time available as well.
     for start, end, n in scenario.staffing_schedule:
         window_served = served[
             (served["arrival_time"] >= start) & (served["arrival_time"] < end)
         ]
         busy_time = window_served["service_time"].sum()
-        available_time = n * (end - start)
+        available_time = n * (end - max(start, WARMUP))
         label = f"util_{start}_{end}"
         summary[label] = busy_time / available_time if available_time > 0 else 0.0
 
@@ -394,7 +396,7 @@ def run_scenario(
     for i in range(n_replications):
         seed = BASE_SEED + i
         df_cust, trace = run_single_replication(scenario, seed)
-        summary = summarise_replication(df_cust, scenario)
+        summary = summarize_replication(df_cust, scenario)
         summary["replication"] = i
         summary["seed"] = seed
         summaries.append(summary)
@@ -409,7 +411,7 @@ def run_scenario(
 
 
 # ════════════════════════════════════════════════════════════════════
-#  ANALYSIS & VISUALISATION
+#  ANALYSIS & VISUALIZATION
 # ════════════════════════════════════════════════════════════════════
 
 def ci_95(series: pd.Series) -> Tuple[float, float]:
@@ -478,7 +480,7 @@ def plot_queue_over_time(traces: Dict[str, List[Tuple[float, int]]],
     ax.set_xticklabels(tick_labels, rotation=45, ha="right")
 
     ax.set_xlabel("Time of Day")
-    ax.set_ylabel("Customers in System (queue + service)")
+    ax.set_ylabel("Customers Waiting in Line")
     ax.set_title("Queue Length Over Time — Single Representative Run")
     ax.legend(fontsize=8, loc="upper right")
     ax.grid(True, alpha=0.3)
@@ -566,10 +568,10 @@ def plot_scenario_comparison(results: Dict[str, pd.DataFrame],
     return fig
 
 
-def plot_utilisation_by_window(results: Dict[str, pd.DataFrame],
+def plot_utilization_by_window(results: Dict[str, pd.DataFrame],
                                save_path: Optional[str] = None):
-    """Heatmap of barista utilisation by time window and scenario."""
-    # identify utilisation columns
+    """Heatmap of barista utilization by time window and scenario."""
+    # identify utilization columns
     sample_df = list(results.values())[0]
     util_cols = [c for c in sample_df.columns if c.startswith("util_")]
 
@@ -602,8 +604,8 @@ def plot_utilisation_by_window(results: Dict[str, pd.DataFrame],
             ax.text(j, i, f"{data[i, j]:.0%}", ha="center", va="center",
                     fontsize=9, color="white" if data[i, j] > 0.6 else "black")
 
-    fig.colorbar(im, ax=ax, label="Utilisation", shrink=0.8)
-    ax.set_title("Barista Utilisation by Time Window and Scenario")
+    fig.colorbar(im, ax=ax, label="Utilization", shrink=0.8)
+    ax.set_title("Barista Utilization by Time Window and Scenario")
     fig.tight_layout()
     if save_path:
         fig.savefig(save_path, dpi=150, bbox_inches="tight")
@@ -617,7 +619,7 @@ def plot_utilisation_by_window(results: Dict[str, pd.DataFrame],
 
 def main():
     print("=" * 70)
-    print("  COFFEE SHOP STAFFING DES — SimPy Simulation")
+    print("  COFFEE SHOP STAFFING DES: SimPy Simulation")
     print("=" * 70)
 
     all_summaries: Dict[str, pd.DataFrame] = {}
@@ -625,7 +627,7 @@ def main():
     all_customers: Dict[str, pd.DataFrame] = {}
 
     for scenario_name, scenario in SCENARIOS.items():
-        print(f"\n▶ Running scenario: {scenario_name} "
+        print(f"\nRunning scenario: {scenario_name} "
               f"(daily cost: ${scenario.daily_cost:.0f})")
 
         df_summary, df_cust, trace = run_scenario(scenario, N_REPLICATIONS)
@@ -650,7 +652,13 @@ def main():
     print("  SCENARIO COMPARISON")
     print("=" * 70)
     comparison = compare_scenarios(all_summaries)
-    print(comparison.to_string(index=False))
+    # The full table, with its confidence intervals, is wider than a printed
+    # page. Print the point estimates; the intervals are in the lines above.
+    compact = comparison[["Scenario", "Daily Cost", "Mean Wait (min)",
+                          "P90 Wait (min)", "Walkaway Rate", "Avg Served/Day"]]
+    compact.columns = ["Scenario", "Cost", "Mean wait", "P90 wait",
+                       "Walkaway", "Served/day"]
+    print(compact.to_string(index=False))
 
     # ── cost-effectiveness ───────────────────────────────────────────
     print("\n" + "=" * 70)
@@ -668,18 +676,18 @@ def main():
         cost_increase = df["daily_cost"].iloc[0] - all_summaries["Baseline"]["daily_cost"].iloc[0]
         net_benefit = revenue_gain - cost_increase
         print(f"\n  {name}:")
-        print(f"    Additional labour cost:  ${cost_increase:+.0f}/day")
+        print(f"    Additional labor cost:   ${cost_increase:+.0f}/day")
         print(f"    Walkaway reduction:      {walk_reduction:+.1%} "
-              f"(≈ {extra_customers:+.1f} customers/day)")
+              f"(about {extra_customers:+.1f} customers/day)")
         print(f"    Estimated revenue gain:  ${revenue_gain:+.0f}/day")
         print(f"    Net daily benefit:       ${net_benefit:+.0f}/day")
         meets_budget = df["daily_cost"].iloc[0] <= 350
         meets_p90 = df["p90_wait"].mean() < 5.0
-        print(f"    Under $350 budget?       {'✓ Yes' if meets_budget else '✗ No'}")
-        print(f"    P90 wait < 5 min?        {'✓ Yes' if meets_p90 else '✗ No'}")
+        print(f"    Under $350 budget?       {'Yes' if meets_budget else 'No'}")
+        print(f"    P90 wait < 5 min?        {'Yes' if meets_p90 else 'No'}")
 
     # ── generate plots ───────────────────────────────────────────────
-    print("\n▶ Generating plots...")
+    print("\nGenerating plots...")
 
     plot_queue_over_time(all_traces, save_path="queue_over_time.png")
     print("  Saved: queue_over_time.png")
@@ -690,8 +698,8 @@ def main():
     plot_scenario_comparison(all_summaries, save_path="scenario_comparison.png")
     print("  Saved: scenario_comparison.png")
 
-    plot_utilisation_by_window(all_summaries, save_path="utilisation_heatmap.png")
-    print("  Saved: utilisation_heatmap.png")
+    plot_utilization_by_window(all_summaries, save_path="utilization_heatmap.png")
+    print("  Saved: utilization_heatmap.png")
 
     # ── save raw data ────────────────────────────────────────────────
     all_rep_data = pd.concat(all_summaries.values(), ignore_index=True)
