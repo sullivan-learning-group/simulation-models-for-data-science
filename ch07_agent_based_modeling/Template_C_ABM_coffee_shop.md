@@ -177,15 +177,15 @@ loyalty build-up, so no incumbent ever sees a >10% month-over-month drop.
 **One-Paragraph Finding**
 ```
 The verified model is a static sorting model, not a dynamic market: with a
-deterministic choice function, customers sort themselves among shops on day
-one and never move again. Within that frame, the owner's location captures
-37–46% of purchases at 12 months (quality positioning, median ~41%) — but the market itself
-reaches only 57% of the 500 residents, competitive pricing carries no
-simulated penalty because price wars cannot occur, and simultaneous opening
-(no incumbency) inflates the owner's share by roughly 10 points versus a
-delayed-entry variant. BUSINESS CONCLUSIONS ARE PREMATURE: the spec needs
-the revisions below before its scenario comparison should inform the
-owner's decision.
+deterministic choice function, customers sort themselves among shops on
+day one and never move again. Within that frame, the owner's location
+captures 37–46% of purchases at 12 months (quality positioning, median
+~41%) — but the market itself reaches only 57% of the 500 residents,
+competitive pricing carries no simulated penalty because price wars cannot
+occur, and simultaneous opening (no incumbency) inflates the owner's share
+by roughly 10 points versus a delayed-entry variant. BUSINESS CONCLUSIONS
+ARE PREMATURE: the spec needs the revisions below before its scenario
+comparison should inform the owner's decision.
 ```
 
 **Spec revisions recommended by this validation (in priority order)**

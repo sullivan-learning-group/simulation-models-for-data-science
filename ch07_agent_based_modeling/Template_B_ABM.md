@@ -1,26 +1,40 @@
 # ABM Template B: Code Generation Prompt (ODD-Based)
 
-Paste your completed ODD-based Template A into this prompt and hand it to your AI assistant.
+Paste your completed ODD-based Template A into this prompt and hand it to your
+AI assistant.
 
-**Key difference from previous Template B's:** Requests Mesa model code with agent subclasses rather than a sampling loop (MC), SimPy processes (DES), or ODE functions (SD). Must specify both model-level and agent-level data collection.
+**Key difference from previous Template B's:** Requests Mesa model code with
+agent subclasses rather than a sampling loop (MC), SimPy processes (DES), or ODE
+functions (SD). Must specify both model-level and agent-level data collection.
 
-**How the prompt uses the spec:** The prompt doesn't restate the model's architecture in its own words, because the ODD spec already implies it. ODD elements map almost mechanically onto Mesa code, so the prompt's job is to enforce that mapping and the spec's explicit decisions (scheduling order, sensing restrictions, parameter values) rather than describe the model a second time. Anything a spec states twice will eventually be stated inconsistently.
+**How the prompt uses the spec:** The prompt doesn't restate the model's
+architecture in its own words, because the ODD spec already implies it. ODD
+elements map almost mechanically onto Mesa code, so the prompt's job is to
+enforce that mapping and the spec's explicit decisions (scheduling order,
+sensing restrictions, parameter values) rather than describe the model a second
+time. Anything a spec states twice will eventually be stated inconsistently.
 
 ## The ODD → Mesa Mapping
 
-This mapping is the reason an ODD spec generates better code than a free-form description: every element has one home in the codebase, and every part of the codebase traces back to one element.
+This mapping is the reason an ODD spec generates better code than a free-form
+description: every element has one home in the codebase, and every part of the
+codebase traces back to one element.
 
-| ODD Element | Mesa Code |
-|-------------|-----------|
-| 2. Entities and state variables | `mesa.Agent` subclasses; attributes and state variables become instance attributes |
-| 3. Process overview and scheduling | The body of `Model.step()` — same processes, same order |
-| 4. Design concepts: Sensing | What each agent method is *allowed to read* — enforce as access discipline |
-| 4. Design concepts: Stochasticity | Every random draw routed through generators seeded from the replication's seed |
-| 4. Design concepts: Observation | `DataCollector` configuration |
-| 5. Initialization | `Model.__init__` |
-| 6. Input data | File/config loading (or nothing) |
-| 7. Submodels | Named methods — one method per submodel, same names as the spec |
-| 8. Simulation experiments | `run_scenario()` replication loop and scenario configs |
+- **2. Entities and state variables:** `mesa.Agent` subclasses; attributes and
+  state variables become instance attributes
+- **3. Process overview and scheduling:** The body of `Model.step()` — same
+  processes, same order
+- **4. Design concepts: Sensing:** What each agent method is *allowed to read* —
+  enforce as access discipline
+- **4. Design concepts: Stochasticity:** Every random draw routed through
+  generators seeded from the replication's seed
+- **4. Design concepts: Observation:** `DataCollector` configuration
+- **5. Initialization:** `Model.__init__`
+- **6. Input data:** File/config loading (or nothing)
+- **7. Submodels:** Named methods — one method per submodel, same names as the
+  spec
+- **8. Simulation experiments:** `run_scenario()` replication loop and scenario
+  configs
 
 ---
 
@@ -106,7 +120,8 @@ in the spec, and how you resolved them. Do not silently fill gaps.
 
 ## Reviewing the Generated Code
 
-The ODD mapping gives you a review checklist for free. Walk the mapping table top to bottom:
+The ODD mapping gives you a review checklist for free. Walk the mapping table
+top to bottom:
 
 ```
 [ ] One Agent subclass per Element 2 agent type; variable names match
@@ -123,8 +138,11 @@ The ODD mapping gives you a review checklist for free. Walk the mapping table to
 [ ] The assistant's "ambiguities" list is empty or resolved in the spec
 ```
 
-Structural conformance (this checklist) belongs here at code review. Behavioral verification — do the submodels produce correct decisions, do the declared patterns emerge — belongs in Template C.
+Structural conformance (this checklist) belongs here at code review. Behavioral
+verification — do the submodels produce correct decisions, do the declared
+patterns emerge — belongs in Template C.
 
 ---
 
-*This template accompanies Chapter 7 of "Simulation Models for Data Science" by Dan Sullivan, published by O'Reilly Media.*
+*This template accompanies Chapter 7 of "Simulation Models for Data Science" by
+Dan Sullivan, published by O'Reilly Media.*
