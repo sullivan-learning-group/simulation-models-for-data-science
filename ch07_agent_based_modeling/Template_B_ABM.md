@@ -16,6 +16,8 @@ time. Anything a spec states twice will eventually be stated inconsistently.
 
 ## The ODD → Mesa Mapping
 
+This mapping is a convention of this book. Neither ODD nor Mesa defines one.
+
 This mapping is the reason an ODD spec generates better code than a free-form
 description: every element has one home in the codebase, and every part of the
 codebase traces back to one element.
@@ -55,7 +57,7 @@ Elements 1–7, and Section 8]
 TECHNICAL REQUIREMENTS
 ===============================================================
 
-Libraries: mesa, numpy, pandas, matplotlib
+Libraries: mesa (version 3.1 or later, below 4), numpy, pandas, matplotlib
 Python: [version]
 Random seeds: as specified in Section 8 of the spec. Route ALL
 randomness (agent draws, activation order, tie-breaking, event

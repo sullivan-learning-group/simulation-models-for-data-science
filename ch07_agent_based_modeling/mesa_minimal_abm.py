@@ -1,6 +1,7 @@
 """A minimal Mesa model: agents randomly give money to one another.
 
-Install and run: pip install mesa; python mesa_minimal_abm.py
+Install: pip install "mesa>=3.1,<4" networkx
+Run: python mesa_minimal_abm.py
 """
 
 import mesa
@@ -25,7 +26,7 @@ class WealthModel(mesa.Model):
     """The environment that creates, activates, and observes the agents."""
 
     def __init__(self, number_of_agents=10, seed=1):
-        super().__init__(seed=seed)
+        super().__init__(rng=seed)
 
         # Create the population. Mesa automatically adds agents to self.agents.
         Person.create_agents(self, number_of_agents)

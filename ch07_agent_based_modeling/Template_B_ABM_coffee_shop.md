@@ -20,7 +20,7 @@ ODD SPECIFICATION
 TECHNICAL REQUIREMENTS
 ===============================================================
 
-Libraries: mesa, numpy, pandas, matplotlib
+Libraries: mesa (version 3.1 or later, below 4), numpy, pandas, matplotlib
 Random seeds: sequential from base seed 42, one seed per replication
 (Section 8). Route ALL randomness — customer attribute draws,
 activation order, word-of-mouth triggers and neighbor selection,

@@ -216,7 +216,7 @@ class CoffeeMarketModel(Model):
 
     def __init__(self, scenario="baseline", n_customers=500, seed=42,
                  params=None):
-        super().__init__(seed=seed)
+        super().__init__(rng=seed)
         self.p = dict(PARAMS if params is None else params)
         self.n_customers = n_customers
         self.scenario_name = scenario  # Mesa 3.5+ reserves Model.scenario
