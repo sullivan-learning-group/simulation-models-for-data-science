@@ -15,7 +15,7 @@ percentiles, and the probability of finishing after a deadline.
 | `run_local.py` | Runs the model directly, no server or cloud account needed |
 | `requirements.txt` | `functions-framework` and `numpy` |
 | `Dockerfile` | Builds a container that serves the same entry point |
-| `.dockerignore` | Keeps build context small |
+| `alert_false_alarm_rate.py` | Measures how often repeated checks raise a false alarm |
 
 ## Run it locally
 

@@ -12,6 +12,7 @@ The book uses specification-driven development: you describe a simulation in a s
 | [`ch05_discrete_event_simulation/`](ch05_discrete_event_simulation/) | Chapter 5: Finding and Fixing Process Bottlenecks with Discrete Event Simulation (Appendix B) | DES Templates A–C, completed coffee shop staffing specifications A–C, generated SimPy script |
 | [`ch06_system_dynamics/`](ch06_system_dynamics/) | Chapter 6: Predicting System Behavior with System Dynamics (Appendix C) | SD Templates A–C, completed coffee shop loyalty and growth specifications A–C, generated Python script |
 | [`ch07_agent_based_modeling/`](ch07_agent_based_modeling/) | Chapter 7: Agent-based modeling (Appendix D) | Agent-based modeling Templates A–C, completed coffee shop versions, generated Mesa model, experiment and conformance scripts, minimal Mesa example (Mesa 3) |
+| [`ch09_deployment/`](ch09_deployment/) | Chapter 9: Deploying and Scaling Simulations in Production | Project duration Monte Carlo model as a Cloud Run function and a container, with its Dockerfile and pinned requirements; alert false-alarm rate script |
 | [`ch11_communicating_results/`](ch11_communicating_results/) | Chapter 11: Driving adoption and action from simulation insights | Results and recommendations template; Monte Carlo dashboards built with Dash, Panel, and Streamlit |
 
 ### The three templates
@@ -26,7 +27,7 @@ The Monte Carlo chapter uses a single specification template, along with an inte
 
 ## Running the code
 
-The scripts need Python 3.11 or later. Install the dependencies with:
+The scripts need Python 3.11 or later, except `ch09_deployment`, which needs Python 3.12 and has its own `requirements.txt`. Install the dependencies with:
 
 ```bash
 pip install -r requirements.txt
