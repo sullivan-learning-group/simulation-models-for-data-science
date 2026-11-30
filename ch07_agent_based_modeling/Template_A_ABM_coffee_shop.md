@@ -86,7 +86,7 @@ Collectives:     None
 
 ### Agent Type: Shop
 
-**Population:** 3–4 depending on scenario
+**Population:** 2–3 depending on scenario
 
 **Attributes** (fixed at initialization):
 
@@ -315,7 +315,7 @@ not chains coordinating strategy across sites.
 ## Element 5: Initialization
 
 ```
-Total agents:           500 customers; 3 shops (baseline) or 4
+Total agents:           500 customers; 2 shops (baseline) or 3
                         (entry scenarios)
 Spatial placement:      Shops at fixed scenario coordinates. Customers
                         placed by sampling cells weighted by
@@ -368,7 +368,7 @@ for each shop s:
 
 | Parameter | Value | Units | Source / Justification |
 |-----------|-------|-------|------------------------|
-| loyalty_decay | 0.01 | per day | Assumption: habit fades over months, not days (≈100-day half-life scale) |
+| loyalty_decay | 0.01 | per day | Assumption: habit fades over months, not days (full loyalty fades in about 100 days without a visit) |
 
 ### Submodel: choose_shop
 
@@ -419,7 +419,7 @@ earns the full loyalty_gain.)
 
 | Parameter | Value | Units | Source / Justification |
 |-----------|-------|-------|------------------------|
-| loyalty_gain | 0.05 | per visit | With decay 0.01/day, a ~weekly customer sustains loyalty; less frequent visitors drift away |
+| loyalty_gain | 0.05 | per visit | With decay 0.01/day, a customer who visits more than once every five days builds loyalty; a weekly visitor slowly loses it |
 | crowding_factor | 0.5 | – | Assumption: an over-capacity visit delivers half the quality experience |
 
 ### Submodel: word_of_mouth
@@ -449,6 +449,8 @@ with probability p_wom:
 
 **Logic:**
 ```
+if no full prior month is recorded: skip the comparison; a shop that
+opened partway through this month discards its partial month
 trend = (revenue_this_month − revenue_last_month) / revenue_last_month
 if trend < −drop_threshold[strategy]:
     Chain:  price = max(price × (1 − price_cut_pct), price_floor)
@@ -492,7 +494,7 @@ roll window: revenue_last_month = revenue_this_month; reset accumulator
 ```
 Steps per run:    365
 Replications:     30 per scenario (adequacy verified by the
-                  convergence check in Template C, Section 5)
+                  convergence check in Template C, Section 6)
 Random seeds:     Sequential from base seed 42; one RNG per replication
 Warm-up:          None excluded — the loyalty-formation transient
                   (first ~100 steps) is part of the entry story, not

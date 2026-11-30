@@ -44,14 +44,22 @@ Scheduling: step() order matches Element 3                       [Y]
 Sensing: adapt_strategy reads no other agent's state (static
   inspection of method source)                                   [Y]
 Sensing: choose_shop does not read visits_today before choosing  [Y]
-Stochasticity: all draws flow from per-replication seeded RNGs   [Y]
+Stochasticity: all draws flow from per-replication seeded RNGs   [Y*]
 Reproducibility: seed 42 twice -> identical dataframes           [Y]
 Seed sensitivity: seed 43 differs                                [Y]
 Parameters: match Element 7 tables, EXCEPT the documented
   purchase_threshold calibration delta above                     [Y*]
+Observation: model-level shares, prices, visits, skip count      [Y]
+Observation: revenue per shop and agent-level data               [N]
+Observation: mean experienced quality adjusted for crowding      [N]
 ```
 
 ---
+
+The code departs from the spec in four ways. It uses two seeded generators
+(Python's and NumPy's) rather than one. It does not collect revenue per shop
+or agent-level data at each step. Its mean experienced quality is not adjusted
+for crowding, which makes no difference here because capacity never binds.
 
 ## Section 3: Pattern-Oriented Validation (Macro Level)
 
@@ -61,11 +69,11 @@ Sections 1–2).
 
 | # | Pattern (from Element 1) | Observed? | Evidence |
 |---|--------------------------|-----------|----------|
-| 1 | Market share stabilizes after ~100 steps | **NO — stronger than stabilization: the market is frozen from day 1.** | Within-run CV of daily owner share ≤ 0.002 in *every* 50-day window, including days 0–50. There is no transient. |
-| 2 | Price war emerges in some replications | **NO — 0 of 120 core runs; no shop ever changed price in any run or probe.** | Price min = max = base price for every shop, every scenario. |
+| 1 | Market share stabilizes after ~100 steps | **NO — stronger than stabilization: the market is frozen from day 1.** | Within-run CV of daily owner share ≤ 0.008 in *every* 50-day window, including days 0–50 (median 0). There is no transient. |
+| 2 | Price war emerges in some replications | **NO — 0 of 120 core runs; no shop changed price in any core run or in the delayed-entry probe.** | Price min = max = base price for every shop, every scenario. |
 | 3 | Spatial clustering of loyalty with contested boundaries | **YES (with caveat)** | Clear territories in the loyalty map (Figure: spatial_loyalty). Caveat: the pattern is static geometric sorting present from day 1, not a structure that *develops*. |
 | 4 | Quality positioning → narrower outcome range than competitive pricing | **NO** | Std of owner share: 0.041 (quality) vs. 0.038 (competitive). Without price wars there is no mechanism to widen the competitive-pricing range. |
-| 5 | Artisan survives on smaller, more loyal base | **PARTIAL** | Artisan holds 21–23% share in every run. But repeat-visit fraction is 0.997 for *all three* shops — in a frozen market "more loyal" cannot distinguish anyone. |
+| 5 | Artisan survives on smaller, more loyal base | **PARTIAL** | Artisan holds 17–31% share across runs (median 22.1%). But repeat-visit fraction is 0.997 for *all three* shops — in a frozen market "more loyal" cannot distinguish anyone. |
 
 **Diagnosis (P1, P2, P4, P5 share one root cause):** the choice function is
 deterministic. Given fixed attributes and prices, every customer picks the same
@@ -125,7 +133,7 @@ and p_wom have no effect because a frozen market gives loyalty nothing to do.
 
 ## Section 6: Replication Analysis
 
-Owner 12-month share, quality positioning, 30 replications: mean 40.9%,
+Owner 12-month share, quality positioning, 30 replications: mean 40.7%,
 median 40.8%, P10 36.5%, P90 46.0%, std 4.1%.
 
 | Replications | Cumulative mean | Change | Stable? |
@@ -156,10 +164,10 @@ never binds (max 83 visits/day) and the food margin only adds revenue, so the
 scenario's intended trade-off never engages.
 
 **Delayed-entry probe** (spec variant: incumbents run alone for 120 days, owner
-enters day 120; 10 reps): owner share falls to **32.6%** (quality) / **35.1%**
+enters day 120; 30 reps): owner median share falls to **31.2%** (quality) / **34.5%**
 (competitive) — the incumbents' accumulated loyalty is a real moat, and the
 core scenarios (everyone opens simultaneously) overstate the owner's share by
-~8 points. Still no price wars: the entry shock spreads across the owner's slow
+~10 points. Still no price wars: the entry shock spreads across the owner's slow
 loyalty build-up, so no incumbent ever sees a >10% month-over-month drop.
 
 ---
@@ -171,10 +179,10 @@ loyalty build-up, so no incumbent ever sees a >10% month-over-month drop.
 The verified model is a static sorting model, not a dynamic market: with a
 deterministic choice function, customers sort themselves among shops on day
 one and never move again. Within that frame, the owner's location captures
-37–50% of purchases at 12 months (median ~41%) — but the market itself
+37–46% of purchases at 12 months (quality positioning, median ~41%) — but the market itself
 reaches only 57% of the 500 residents, competitive pricing carries no
 simulated penalty because price wars cannot occur, and simultaneous opening
-(no incumbency) inflates the owner's share by roughly 8 points versus a
+(no incumbency) inflates the owner's share by roughly 10 points versus a
 delayed-entry variant. BUSINESS CONCLUSIONS ARE PREMATURE: the spec needs
 the revisions below before its scenario comparison should inform the
 owner's decision.
@@ -188,11 +196,11 @@ R1. Add decision stochasticity (a per-day taste shock in choose_shop, e.g.,
     1, 2, 4, and 5 are structurally unreachable. Update Element 4
     (Stochasticity) and the choose_shop submodel.
 R2. Model entry explicitly: burn in the incumbents, then activate the owner
-    mid-run (entry_step). Changes the headline answer by ~8 points and makes
+    mid-run (entry_step). Changes the headline answer by ~10 points and makes
     "entry into an established market" — the business question — the thing
     actually simulated. Update Elements 3 and 5, Section 8.
-R3. Redesign the adaptation trigger. Month-over-month revenue trend never
-    fires under any variant probed; loyalty_weight 0.3 is a moat no feasible
+R3. Redesign the adaptation trigger. The month-over-month revenue-drop trigger
+    never fires under the variants probed; loyalty_weight 0.3 is a moat no feasible
     price/quality gap can cross, so demand shocks large enough to trigger it
     cannot occur. Consider comparing revenue to a pre-entry reference or a
     cumulative benchmark, and revisit the loyalty/price scale ratio.
@@ -212,7 +220,7 @@ R6. Raise replications to 50 (convergence still drifting ~0.6 pts at 30).
 | Metric | Value | What It Means |
 |--------|-------|---------------|
 | Owner median share (simultaneous start) | 41–44% | Upper bound; assumes no incumbency |
-| Owner share with 120-day incumbency probe | 33–35% | More faithful to the actual business question |
+| Owner share with 120-day incumbency probe | 31–35% | More faithful to the actual business question |
 | Served market | 57% of 500 residents | Geometry + utility exclude the rest |
 | Price wars observed | 0 in 120 runs + all probes | Pattern 2 unreachable under current spec |
 

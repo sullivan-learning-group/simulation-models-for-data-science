@@ -3,6 +3,7 @@ pandas
 scipy
 matplotlib
 simpy
+mesa>=3,<4
 SALib
 plotly
 dash

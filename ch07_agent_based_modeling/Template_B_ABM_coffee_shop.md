@@ -102,8 +102,9 @@ Cross-replication (30 runs), tied to the Element 1 patterns:
 - Distribution of 12-month market share per shop (histogram)
                                           [Pattern 4]
 - Frequency of price-war emergence across replications, with the
-  detection rule stated in code (e.g., any shop's price falls below
-  90% of its base_price)                  [Pattern 2]
+  detection rule stated in code (at least two shops cut price, their
+  first cuts fall within 60 days of each other, and at least one
+  price falls 10% or more below base_price) [Pattern 2]
 - Spatial loyalty heatmap at step 365 (grid colored by dominant
   shop loyalty per cell)                  [Pattern 3]
 - Artisan repeat-visit fraction and final share distribution
