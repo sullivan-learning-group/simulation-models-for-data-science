@@ -1,7 +1,7 @@
 [[des_coffeeshop_b]]
 === DES Specification B: Coffee Shop Code Generation Prompt
 
-This is the completed DES Template B for the coffee shop staffing simulation in Chapter 5. It was used with Claude Opus 4.6 to generate _coffee_shop_des.py_.
+This is DES Template B, completed for the coffee shop staffing simulation in Chapter 5. It was used with Claude Opus 4.6 to generate _coffee_shop_des.py_.
 
 ....
 Generate a discrete event simulation in Python using SimPy based

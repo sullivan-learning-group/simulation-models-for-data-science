@@ -23,7 +23,7 @@ Do the simulated arrival rates match the rates specified in Template A? Measure 
 | [Window 3] | [from spec] | [measured] | [%] | [Y/N] |
 | ... | ... | ... | ... | ... |
 
-**Pass criterion:** All windows within 10% of the specified rate. Deviations up to 10% are expected from sampling variability, especially with exponential inter-arrival times (coefficient of variation = 1). If any window exceeds 10%, investigate whether the rate parameter is using the wrong units (per-hour vs. per-minute is the most common error).
+**Pass criterion:** All windows within 10% of the specified rate. Deviations up to 10% are expected from sampling variability, especially with exponential interarrival times (coefficient of variation = 1). If any window exceeds 10%, investigate whether the rate parameter is using the wrong units (per-hour vs. per-minute is the most common error).
 
 ### Service Time Verification
 
@@ -43,8 +43,8 @@ Compare the bottleneck time window against a standard queueing theory approximat
 
 | Metric | Queueing Theory | Simulated | Reasonable? |
 |--------|----------------|-----------|-------------|
-| Utilisation (ρ) | [calculated] | [measured] | [Y/N] |
-| Mean wait time | [calculated] | [measured] | [Y/N — see note if divergent] |
+| Utilization (ρ) | [calculated] | [measured] | [Y/N] |
+| Mean wait time | [calculated] | [measured] | [Y/N: see note if divergent] |
 | P(waiting) | [calculated] | [measured] | [Y/N] |
 
 ```
@@ -53,7 +53,7 @@ prediction, explain why. Common reasons:
 
 1. Transient vs. steady state: queueing formulas assume the system
    has been running at the given arrival rate forever. If your
-   high-demand window is short (1–3 hours), the queue hasn't
+   high-demand window is short (1 to 3 hours), the queue hasn't
    reached steady-state, and simulated waits will be LOWER than
    the formula predicts.
 
@@ -66,9 +66,9 @@ prediction, explain why. Common reasons:
    rate. If rates change mid-window, the formula doesn't apply
    cleanly.
 
-Utilisation and P(waiting) are more robust comparisons than mean
+Utilization and P(waiting) are more robust comparisons than mean
 wait because they depend less on steady-state assumptions. If
-utilisation and P(waiting) match but mean wait diverges, the
+utilization and P(waiting) match but mean wait diverges, the
 divergence is almost certainly explained by transient effects,
 and the model passes the sanity check.]
 ```
@@ -87,9 +87,9 @@ The warm-up period exists to remove the startup artifact from summary statistics
 Stationary systems (constant arrival and service rates):
   The warm-up removes the initial transient so that statistics
   reflect steady-state performance. Standard guidance applies:
-  run for 5–10× the warm-up period.
+  run for 5 to 10× the warm-up period.
 
-Non-stationary systems (time-varying rates):
+Nonstationary systems (time-varying rates):
   The warm-up removes only the "empty at t=0" artifact. Be careful
   not to discard the time-dependent dynamics you want to study.
   If your peak period starts at the beginning of the day, an
@@ -101,9 +101,9 @@ Terminating systems (fixed start and end, like a single business day):
   and the transient IS the phenomenon of interest.]
 ```
 
-### Queue stabilisation
+### Queue stabilization
 
-From a single baseline replication, report the queue length behaviour during the warm-up period:
+From a single baseline replication, report the queue length behavior during the warm-up period:
 
 ```
 Queue rolling average (0 to [warm-up end]):     [value]
@@ -116,7 +116,7 @@ Queue rolling average ([warm-up end] to [2× warm-up end]): [value]
 
 Do summary statistics change meaningfully if you extend the warm-up by 50%?
 
-| Warm-up (min) | Mean Wait | P90 Wait | Utilisation |
+| Warm-up (min) | Mean Wait | P90 Wait | Utilization |
 |---------------|-----------|----------|-------------|
 | [0.5× specified] | [value] | [value] | [value] |
 | **[specified]** | **[value]** | **[value]** | **[value]** |
@@ -127,7 +127,7 @@ Do summary statistics change meaningfully if you extend the warm-up by 50%?
 ```
 Warm-up period specified: [N] minutes
 Queue reaches operating pattern by: ~[M] minutes
-Adequate? [Y/N — explain reasoning]
+Adequate? [Y/N: explain reasoning]
 ```
 
 ---
@@ -136,9 +136,9 @@ Adequate? [Y/N — explain reasoning]
 
 Run increasing numbers of replications for the Baseline scenario. A metric is converged when doubling the replication count changes the mean by less than 2%.
 
-| Replications | Mean Wait | [Primary Percentile] | Utilisation | Stable? |
+| Replications | Mean Wait | [Primary Percentile] | Utilization | Stable? |
 |--------------|-----------|---------------------|-------------|---------|
-| [N/5] | [value] | [value] | [value] | — |
+| [N/5] | [value] | [value] | [value] | n/a |
 | [N/2] | [value] | [value] | [value] | [Y/N (% changes)] |
 | [N] | [value] | [value] | [value] | [Y/N (% changes)] |
 | [2N] | [value] | [value] | [value] | [Y/N (% changes)] |
@@ -147,7 +147,7 @@ Run increasing numbers of replications for the Baseline scenario. A metric is co
 [Document observations:
 
 1. Which metrics converge first? Means converge faster than
-   percentiles. Utilisation converges fastest of all because it
+   percentiles. Utilization converges fastest of all because it
    depends on rates, not individual observations.
 
 2. Which metrics converge last? Tail statistics (P90, P95, max)
@@ -161,7 +161,7 @@ Run increasing numbers of replications for the Baseline scenario. A metric is co
    D units, the CI half-width should be well under D/2.]
 ```
 
-**Final replication count:** [N] — [justify the choice. State the CI width for the primary KPI and confirm it's adequate for distinguishing scenarios.]
+**Final replication count:** [N]: [justify the choice. State the CI width for the primary KPI and confirm it's adequate for distinguishing scenarios.]
 
 ---
 
@@ -175,10 +175,10 @@ All results from [N] replications per scenario. Bold the best performer per metr
 | [Primary percentile] wait (min) | [value] | [value] | [value] | [value] |
 | Max wait (min) | [value] | [value] | [value] | [value] |
 | Abandonment rate (%) | [value] | [value] | [value] | [value] |
-| Mean utilisation | [value] | [value] | [value] | [value] |
+| Mean utilization | [value] | [value] | [value] | [value] |
 | Entities served/day | [value] | [value] | [value] | [value] |
 | Daily cost ($) | [value] | [value] | [value] | [value] |
-| Cost per [KPI unit] reduced | — | [value] | [value] | [value] |
+| Cost per [KPI unit] reduced | n/a | [value] | [value] | [value] |
 
 ### Confidence interval overlap check
 
@@ -228,7 +228,7 @@ replication count.]
 ### One-Paragraph Finding
 
 ```
-[Write 3–5 sentences that a decision-maker can read in 30 seconds.
+[Write 3 to 5 sentences that a decision maker can read in 30 seconds.
 Include: the recommended scenario, the primary KPI improvement
 (before and after with percentage), the cost, and a brief mention
 of the runner-up. Avoid jargon. Use concrete numbers.]
@@ -249,7 +249,7 @@ of the runner-up. Avoid jargon. Use concrete numbers.]
 
 ```
 [Frame the recommendation as a set of options with trade-offs,
-not a single mandate. Decision-makers need to choose based on
+not a single mandate. Decision makers need to choose based on
 their risk tolerance, budget, and strategic priorities.
 
 Good format: "Implement [cheapest effective option] first. If
@@ -264,7 +264,7 @@ context for the decision.)]
 ### Limitations
 
 ```
-[List 4–6 limitations that a decision-maker should weigh when
+[List 4 to 6 limitations that a decision maker should weigh when
 acting on these results. Each limitation should name what was
 excluded and how its inclusion might change the conclusion.
 
@@ -272,7 +272,7 @@ Common limitations to consider:
   1. Arrival data representativeness (sample period, seasonality)
   2. Resource homogeneity assumption (skill variation, training)
   3. Patience model simplicity (fixed vs. distributed thresholds)
-  4. External factors not modelled (weather, competition, events)
+  4. External factors not modeled (weather, competition, events)
   5. Intangible benefits not quantified (satisfaction, retention)
   6. Single-day vs. multi-day effects (fatigue, learning curves)
 ]
@@ -282,11 +282,11 @@ Common limitations to consider:
 
 ## Validation Checklist
 
-Before presenting results to the decision-maker, confirm:
+Before presenting results to the decision maker, confirm:
 
 - [ ] Arrival rates match spec targets within 10% across all time windows
 - [ ] Service time means match distribution parameters within 5%
-- [ ] Utilisation aligns with queueing theory benchmark
+- [ ] Utilization aligns with queueing theory benchmark
 - [ ] Any divergence from queueing theory is explained (transient, non-exponential service, etc.)
 - [ ] Warm-up period removes startup artifact without discarding data from the period of interest
 - [ ] Extending warm-up by 50% does not change the primary KPI by more than 5%

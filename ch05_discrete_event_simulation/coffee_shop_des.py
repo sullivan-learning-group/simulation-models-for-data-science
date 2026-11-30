@@ -35,7 +35,7 @@ warnings.filterwarnings("ignore", category=FutureWarning)
 OPEN_HOUR = 7          # 7 AM
 CLOSE_HOUR = 17        # 5 PM
 SIM_DURATION = (CLOSE_HOUR - OPEN_HOUR) * 60  # 600 minutes
-WARMUP = 30            # minutes — discard events before 7:30 AM
+WARMUP = 0             # minutes; the shop opens empty, so nothing is discarded
 
 HOURLY_WAGE = 17       # $/hr per barista
 REVENUE_PER_CUSTOMER = 7.00

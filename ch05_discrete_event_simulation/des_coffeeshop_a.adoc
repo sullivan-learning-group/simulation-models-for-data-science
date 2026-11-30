@@ -1,11 +1,11 @@
 [[des_coffeeshop_a]]
 === DES Specification A: Coffee Shop Process and Resource Spec
 
-This is the completed DES Template A for the coffee shop staffing simulation in Chapter 5.
+This is DES Template A, completed for the coffee shop staffing simulation in Chapter 5.
 
-Everything the simulation needs to know about entities, resources, queues, and process flow. This completed specification is the authoritative reference for the SimPy code generated in DES Template B.
+Everything the simulation needs to know about entities, resources, queues, and process flow. This completed specification is the authoritative reference for the SimPy code generated from DES Specification B.
 
-*Key difference from MC Template A:* Monte Carlo specs define inputs and a formula. DES specs define a process flow with resources, queues, and time-dependent behavior. The "model" is a process, not an equation.
+*Key difference from the Monte Carlo specification template in Appendix A:* Monte Carlo specs define inputs and a formula. DES specs define a process flow with resources, queues, and time-dependent behavior. The "model" is a process, not an equation.
 
 
 ==== Section 1: Problem Definition
@@ -34,8 +34,8 @@ Cost metric:    Daily labor cost per scenario (baristas × hours × $17/hr).
 ----
 1. Arrival patterns are based on two weeks of POS hourly traffic reports
    collected during a typical (non-holiday) period. The daily total of
-   166 customers is consistent with a busy Friday or Saturday in the
-   Chapter 4 dataset (Friday mean: 147, Saturday mean: 170).
+   166 customers matches a typical Saturday in the Chapter 4 dataset
+   (Friday mean: 143, Saturday mean: 166).
 2. Service times are based on a 3-day stopwatch study of ~200 orders,
    with lognormal distributions fit using the techniques from Chapter 3.
 3. All baristas are equally skilled. Service time distributions do not
@@ -43,7 +43,7 @@ Cost metric:    Daily labor cost per scenario (baristas × hours × $17/hr).
 4. No holidays, special events, or competitor effects during the
    simulation period.
 5. Weather is not modeled. The simulation represents a typical sunny/
-   cloudy day. (Weather conditioning is reserved as an exercise.)
+   cloudy day. (Weather conditioning is left for the reader.)
 6. The shop operates from 7 AM to 5 PM (10-hour day). No customers
    arrive before 7 AM or after 5 PM, but customers already in the queue
    or being served at 5 PM complete their service.
@@ -87,7 +87,7 @@ Cost metric:    Daily labor cost per scenario (baristas × hours × $17/hr).
 
 
 ----
-Customer arrives (inter-arrival time drawn from exponential distribution
+Customer arrives (interarrival time drawn from exponential distribution
 for the current time window)
 
   → Assign order_type: drip (30%), espresso (50%), blended (20%)
@@ -158,19 +158,14 @@ for the current time window)
 
 ----
 Hourly wage: $17/hr per barista
-Baseline daily cost: (2 × 2hrs) + (2 × 5hrs) + (1 × 3hrs) = 17 barista-hours
-                     17 × $17 = $289/day
-
-Wait, let me recompute. The midday window is 9 AM–2 PM = 5 hours.
+Baseline daily cost:
   Morning:   2 baristas × 2 hours  =  4 barista-hours
   Midday:    2 baristas × 5 hours  = 10 barista-hours
   Afternoon: 1 barista  × 3 hours  =  3 barista-hours
   Total:     17 barista-hours × $17/hr = $289/day
 ----
 
-*Note: The original outline listed $306/day for baseline because it used a different time-window split (9–2 as two separate windows). With the consolidated 5-window arrival schedule mapped to a 3-shift staffing model, the baseline cost is $289/day. The scenarios below use this corrected arithmetic.*
-
-*Corrected labor costs:*
+*Labor cost by scenario:*
 
 
 [cols="1,1,1,1,1,1", options="header"]
@@ -203,7 +198,7 @@ Wait, let me recompute. The midday window is 9 AM–2 PM = 5 hours.
 | 27
 | $459
 
-| C: Rush+reg (simplified)
+| C: Process improvement
 | 2
 | 2
 | 1
@@ -216,15 +211,15 @@ Wait, let me recompute. The midday window is 9 AM–2 PM = 5 hours.
 ==== Section 5: Arrival Process
 
 
-Arrivals follow a Poisson process (exponential inter-arrival times) with rates that change by time of day. Rates are derived from two weeks of POS hourly traffic reports. The daily total of 166 customers is consistent with a busy Friday or Saturday in the Chapter 4 dataset.
+Arrivals follow a Poisson process (exponential interarrival times) with rates that change by time of day. Rates are derived from two weeks of POS hourly traffic reports. The daily total of 166 customers matches a typical Saturday in the Chapter 4 dataset.
 
 
 [cols="1,1,1,1,1", options="header"]
 |===
 | Time Window
 | Arrival Rate (customers/hr)
-| Inter-arrival Distribution
-| Mean Inter-arrival (min)
+| Interarrival Distribution
+| Mean Interarrival (min)
 | Window Total
 
 | 7:00–9:00 AM
@@ -266,7 +261,7 @@ Arrivals follow a Poisson process (exponential inter-arrival times) with rates t
 |===
 
 
-*Calibration note:* The Chapter 4 dataset contains 2 years of daily customer counts with weekday mean = 136, Friday mean = 147, and Saturday mean = 170. A daily total of 166 falls between Friday and Saturday, representing a typical busy day. The morning rush (7–9 AM) accounts for 36% of daily traffic, which is consistent with observed patterns in coffee shop POS data.
+*Calibration note:* The Chapter 4 dataset contains 2 years of daily customer counts with weekday mean = 136, Friday mean = 143, and Saturday mean = 166. A daily total of 166 matches a typical Saturday, representing a busy day. The morning rush (7 AM to 9 AM) accounts for 36% of daily traffic, which is consistent with observed patterns in coffee shop POS data.
 
 
 ==== Section 6: Service Process
@@ -329,8 +324,8 @@ Maximum queue length: Unlimited (no physical cap on the line)
 Balking rule:         Customer leaves immediately if queue length ≥ 8
                       at time of arrival. Recorded as a walkaway.
 Reneging rule:        None. Once a customer joins the queue, they wait
-                      until served. (A patience distribution is reserved
-                      as an end-of-chapter exercise.)
+                      until served. (A patience distribution is left
+                      for the reader.)
 ----
 
 
@@ -341,9 +336,9 @@ Reneging rule:        None. Once a customer joins the queue, they wait
 Run length:      10 hours (7:00 AM to 5:00 PM), representing one business day.
                  Customers in service or in queue at 5:00 PM complete
                  normally; no new arrivals after 5:00 PM.
-Warm-up period:  30 minutes. Discard all events before 7:30 AM to avoid
-                 startup bias (empty queue, idle servers at t=0 are not
-                 representative of steady-state operations).
+Warm-up period:  None. The shop opens empty at 7:00 AM, so the first
+                 minutes of each simulated day are part of the morning
+                 rush we want to measure.
 Replications:    50 independent runs per scenario. Each replication uses
                  a different random seed to produce an independent sample
                  of the day's operations.
@@ -353,7 +348,7 @@ Random seeds:    Sequential from base seed 42. Replication i uses seed
                  not random variation.
 ----
 
-*Why 50 replications?* Each replication simulates one day with ~166 customer arrivals. With 50 replications, we have ~8,300 simulated customer experiences per scenario, which is sufficient to produce tight 95% confidence intervals on mean wait time (typically ±0.3 minutes) and stable P90 estimates. Convergence will be verified in DES Template C by checking that doubling replications changes the mean by less than 2%.
+*Why 50 replications?* Each replication simulates one day with ~166 customer arrivals. With 50 replications, we have ~8,300 simulated customer experiences per scenario, which is sufficient to produce tight 95% confidence intervals on mean wait time (typically ±0.3 minutes) and stable P90 estimates. Convergence will be verified in DES Specification C by checking that doubling replications changes the mean by less than 2%.
 
 
 ==== Section 9: Scenarios to Compare
@@ -379,13 +374,13 @@ Random seeds:    Sequential from base seed 42. Replication i uses seed
 
 | A: Rush boost
 | Add one barista during morning rush only
-| +1 barista for 2 hours (7–9 AM)
+| +1 barista for 2 hours (7 AM to 9 AM)
 | 3 baristas
 | 2 baristas
 | 1 barista
 | $323
 
-| B: All-day three
+| B: All-day 3
 | Full staffing increase across all windows
 | +1 barista in every window
 | 3 baristas
@@ -394,8 +389,8 @@ Random seeds:    Sequential from base seed 42. Replication i uses seed
 | $459
 
 | C: Process improvement
-| Streamline morning workflow (dedicated register, prep staging)
-| Service times reduced by 15% during 7–9 AM only. No additional labor.
+| Streamline morning workflow (pre-staged ingredients, workflow reorganization)
+| Service times reduced by 15% from 7 AM to 9 AM only. No additional labor.
 | 2 baristas (faster)
 | 2 baristas
 | 1 barista
@@ -406,18 +401,19 @@ Random seeds:    Sequential from base seed 42. Replication i uses seed
 
 *Scenario design rationale:*
 
-- *Baseline* establishes the reference point. Morning rush utilization = 30 / (2 × 18.0) = 83%. At this level, random arrival bursts will regularly push the queue past the balking threshold.
+- *Baseline* establishes the reference point. Morning rush utilization = 30 / (2 × 18.0) = 83%. At this level, random arrival bursts will occasionally push the queue to the balking threshold.
 - *Scenario A* is the targeted fix: one extra barista during the 2-hour rush window only. Morning utilization drops to 30 / (3 × 18.0) = 56%. Cost increase: $34/day.
 - *Scenario B* is the "throw resources at it" approach. Eliminates queueing everywhere but at significant cost (+$170/day over baseline). Tests whether the additional investment beyond Scenario A is justified.
-- *Scenario C* tests whether a process change (no extra labor cost) can achieve similar results to Scenario A. The 15% service time reduction represents operational improvements like a dedicated order-taking position, pre-staged ingredients, or workflow reorganization. This figure is an owner-provided assumption without supporting time study data. This keeps service time distributions identical to baseline except that during the 7–9 AM window, each drawn service time is multiplied by 0.85.
+- *Scenario C* tests whether a process change (no extra labor cost) can achieve similar results to Scenario A. The 15% service time reduction represents operational improvements like pre-staged ingredients or workflow reorganization. This figure is an owner-provided assumption without supporting time study data. This keeps service time distributions identical to baseline except that during the 7 AM to 9 AM window, each drawn service time is multiplied by 0.85.
 
 *Expected outcome (to be verified by simulation):*
 
 ----
-Scenario A is expected to be the cost-effective winner. At $34/day in
-additional labor, even a modest reduction in walkaways (from ~14% to
-~2%) would recover ~$147 × (0.14 − 0.02) / 0.14 ≈ $126/day in revenue
-at $7.00 per lost customer. Net benefit: ~$92/day.
+Scenario A is expected to bring the P90 wait well under the 5-minute
+target. At $34/day in additional labor, it is unlikely to pay for
+itself through recovered walkaways alone, because a customer balks
+only when 8 are already waiting, which should be rare. The case for
+Scenario A rests on shorter waits.
 
 Scenario C is the interesting comparison: can process improvement match
 the effect of additional labor? If the 15% service time reduction brings
@@ -495,9 +491,9 @@ Expected customers served (no balking): 166
 Expected customers served (with balking): 166 × (1 − walkaway_rate)
   Walkaway rate will be determined by simulation, but at ρ = 0.83 with
   exponential arrivals and lognormal service times, we expect occasional
-  queue lengths exceeding 8 during the morning rush.
+  queue lengths reaching 8 during the morning rush.
 Expected daily revenue (no balking): 166 × $7.00 = $1,162
-  Consistent with Ch04 Saturday mean revenue of $1,206.
+  Consistent with the Chapter 4 Saturday mean revenue of $1,188.
 ----
 
 *Scenario A morning rush check:*
@@ -506,9 +502,9 @@ Expected daily revenue (no balking): 166 × $7.00 = $1,162
 Utilization: 30 / (3 × 18.0) = 0.56
 At ρ = 0.56, queue buildup is rare. P90 wait should be well under 5 min.
 Cost increase: $323 − $289 = $34/day
-Revenue recovery if walkaways drop from ~14% to ~1%:
-  (0.14 − 0.01) × 166 × $7.00 = $151/day
-Net benefit: ~$117/day
+Revenue recovery depends on the walkaway rate the simulation produces.
+  At $7.00 per lost customer, Scenario A pays for itself only if it
+  recovers about 5 customers a day ($34 / $7.00).
 ----
 
 
@@ -559,7 +555,7 @@ Net benefit: ~$117/day
 ==== Checklist
 
 
-Before moving to DES Template B (code generation), confirm:
+Before moving to DES Specification B (code generation), confirm:
 
 * [*] Business question is precise and includes a specific cost threshold ($350/day)
 * [*] All KPIs defined with clear targets (P90 wait < 5 min)
@@ -569,10 +565,10 @@ Before moving to DES Template B (code generation), confirm:
 * [*] Arrival rates specified per time window with distributions
 * [*] Service times specified per order type with distributions
 * [*] Queue behavior documented (FIFO, balking at 8, no reneging)
-* [*] Simulation parameters set (10 hrs, 30 min warmup, 50 reps, seed 42)
+* [*] Simulation parameters set (10 hrs, no warm-up, 50 reps, seed 42)
 * [*] Scenarios defined with cost calculations
 * [*] Analytical pre-check confirms internal consistency
 * [*] Data sources documented with chapter references
-* [*] Daily totals consistent with Chapter 4 data (166 ≈ busy Fri/Sat)
+* [*] Daily totals consistent with Chapter 4 data (166 matches a typical Saturday)
 * [*] Morning rush utilization (83%) high enough to demonstrate queueing effects
 * [*] Scenario A utilization (56%) low enough to show clear improvement

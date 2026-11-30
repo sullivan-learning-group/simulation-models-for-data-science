@@ -10,10 +10,10 @@ PROCESS AND RESOURCE SPEC
 [Paste the completed DES Template A here. The code generator needs
 the full specification as context: problem definition, entity
 attributes, process flow, resource definitions, arrival rates,
-service time distributions, queue behaviour, simulation parameters,
+service time distributions, queue behavior, simulation parameters,
 and scenario definitions.
 
-Do not summarise or abbreviate. The code generator will reference
+Do not summarize or abbreviate. The code generator will reference
 specific distribution parameters, threshold values, and recording
 rules directly from the spec.]
 
@@ -28,10 +28,10 @@ Store per-replication summary statistics in a DataFrame
 Additional library notes:
 
 ```
-[If your simulation requires specialised libraries beyond the
+[If your simulation requires specialized libraries beyond the
 standard set, list them here with a brief justification:
   - networkx: for routing through a network topology
-  - scipy.optimize: for parameter fitting or optimisation
+  - scipy.optimize: for parameter fitting or optimization
   - seaborn: for specific plot types
 
 If your entity categories or service time distributions require
@@ -43,7 +43,7 @@ them explicitly so the code generator imports the right modules.]
 CODE ARCHITECTURE
 ===============================================================
 
-Organise the code into these functions:
+Organize the code into these functions:
 
 1. entity_process(env, name, resources, metrics)
    - The entity lifecycle from arrival through departure
@@ -55,7 +55,7 @@ Organise the code into these functions:
 
 2. entity_generator(env, resources, metrics)
    - Generates entity arrivals with time-varying rates
-   - Draws inter-arrival times from the correct distribution
+   - Draws interarrival times from the correct distribution
      for the current time window
    - Assigns entity attributes (category, patience, priority)
      according to the probabilities in the spec
@@ -63,7 +63,7 @@ Organise the code into these functions:
 
 3. run_single_replication(scenario, seed)
    - Creates SimPy environment and resources
-   - Initialises resource capacities from the scenario's
+   - Initializes resource capacities from the scenario's
      staffing/capacity schedule
    - Starts background processes for:
      a. Dynamic capacity changes (if resources are time-varying)
@@ -87,7 +87,7 @@ Organise the code into these functions:
      intervals for every KPI
    - Computes cost-effectiveness metrics (cost per unit of
      primary KPI improvement)
-   - Calls visualisation functions
+   - Calls visualization functions
 
 Supporting structures:
 
@@ -119,8 +119,8 @@ For each independent run, compute and store:
   - Total entities served
   - Total entities that balked/reneged (by outcome type)
   - Abandonment rate (balked + reneged) / total arrived
-  - Resource utilisation by time window:
-      utilisation = total busy time / (capacity × window duration)
+  - Resource utilization by time window:
+      utilization = total busy time / (capacity × window duration)
   - Mean service time (as a sanity check against the spec)
 ```
 
@@ -156,16 +156,16 @@ Plots (required):
    - 95% CI error bars on each bar
    - Mark any KPI target as a dashed horizontal line
 
-4. Resource utilisation by time window
+4. Resource utilization by time window
    - Heatmap or grouped bar chart
    - Scenarios on one axis, time windows on the other
-   - Annotate cells with utilisation percentages
+   - Annotate cells with utilization percentages
 ```
 
 Plots (optional, include if relevant):
 
 ```
-- Utilisation heatmap by time-of-day and scenario
+- Utilization heatmap by time-of-day and scenario
 - Abandonment rate vs. threshold sensitivity analysis
 - Wait time by entity category (box plot or violin plot)
 - Cost-effectiveness frontier (cost on x-axis, primary KPI on
