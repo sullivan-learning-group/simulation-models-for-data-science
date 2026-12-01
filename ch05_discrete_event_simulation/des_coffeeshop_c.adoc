@@ -16,10 +16,10 @@ Do the simulated arrival rates match the spec? Measured across the 50 Baseline r
 [cols="1,1,1,1,1", options="header"]
 |===
 | Time Window | Expected Arrivals/hr | Simulated Arrivals/hr | Diff % | Pass?
-| 7:00–9:00 AM | 30 | 30.8 | +2.7% | Y
-| 9:00–11:00 AM | 14 | 13.9 | −0.7% | Y
-| 11:00 AM–1:00 PM | 18 | 17.1 | −5.0% | Y
-| 1:00–3:00 PM | 9 | 9.4 | +4.4% | Y
+| 7:00–9:00 AM | 30 | 30.5 | +1.7% | Y
+| 9:00–11:00 AM | 14 | 14.7 | +4.6% | Y
+| 11:00 AM–1:00 PM | 18 | 18.3 | +1.4% | Y
+| 1:00–3:00 PM | 9 | 9.3 | +3.1% | Y
 | 3:00–5:00 PM | 12 | 12.2 | +1.7% | Y
 |===
 
@@ -32,9 +32,9 @@ Do the simulated service times match the lognormal parameters from the spec?
 [cols="1,1,1,1,1", options="header"]
 |===
 | Order Type | Expected Mean | Simulated Mean | Diff % | Pass?
-| Drip | 2.11 min | 2.12 min | +0.5% | Y
+| Drip | 2.11 min | 2.10 min | −0.1% | Y
 | Espresso | 3.53 min | 3.53 min | 0.0% | Y
-| Blended | 4.69 min | 4.69 min | 0.0% | Y
+| Blended | 4.69 min | 4.66 min | −0.6% | Y
 |===
 
 All within 1% of target. Lognormal sampling is working correctly.
@@ -47,11 +47,11 @@ Compare the morning rush window (7:00 to 9:00 AM, Baseline) against the M/M/2 qu
 |===
 | Metric | M/M/c Approximation | Simulated | Reasonable?
 | Utilization (ρ) | 0.83 | 0.84 | Y
-| Avg wait time (min) | 7.58 | 3.11 | Y (see note)
-| P(waiting) | 0.76 | 0.70 | Y
+| Avg wait time (min) | 7.58 | 3.31 | Y (see note)
+| P(waiting) | 0.76 | 0.71 | Y
 |===
 
-*Note on wait time divergence:* The simulated average wait (3.11 min) is *lower* than the M/M/c steady-state prediction (7.58 min). This is not a bug. It's expected for two reasons:
+*Note on wait time divergence:* The simulated average wait (3.31 min) is *lower* than the M/M/c steady-state prediction (7.58 min). This is not a bug. It's expected for two reasons:
 
 . *The morning rush is a transient, not steady state.* The M/M/c formula assumes the system has been running at λ=30/hr forever and reached equilibrium. Our morning rush lasts only 120 minutes and starts with an empty shop. The queue hasn't fully built to its steady-state average.
 
@@ -67,12 +67,13 @@ This simulation models a nonstationary system (the arrival rate changes five tim
 
 ===== Queue build-up
 
-From a single baseline replication (seed 42), the average number of customers waiting:
+Across the 50 Baseline replications, the average number of customers waiting:
 
 ----
-Queue rolling average (0 to 15 min):  0.07
-Queue rolling average (15 to 30 min): 2.00
-Queue rolling average (30 to 60 min): 3.27
+Average queue (0 to 15 min):   0.48
+Average queue (15 to 30 min):  1.30
+Average queue (30 to 60 min):  1.87
+Average queue (60 to 120 min): 1.85
 ----
 
 The queue begins building within the first 15 minutes and is in its operating pattern for the morning rush by minute 30. The system doesn't "stabilize" in the steady-state sense because the morning rush is inherently transient. It builds, peaks, and drains as the 9 AM rate reduction kicks in.
@@ -83,15 +84,15 @@ Do summary statistics change meaningfully if we discard the first 15 or 30 minut
 
 [cols="1,1,1,1", options="header"]
 |===
-| Warm-up (min) | Mean Wait | P90 Wait | Utilization
-| *0* | *2.01* | *6.45* | *0.54*
-| 15 | 2.03 | 6.53 | 0.53
-| 30 | 1.97 | 6.38 | 0.52
+| Warm-up (min) | Mean Wait | Rush P90 Wait | Utilization
+| *0* | *1.99* | *7.01* | *0.56*
+| 15 | 2.03 | 7.18 | 0.55
+| 30 | 1.98 | 7.05 | 0.54
 |===
 
 Utilization in this table and the next is for the whole day: total service time divided by total staffed barista time.
 
-Discarding the first 30 minutes changes the mean wait by 0.04 min (2.0%) and the P90 wait by 0.07 min (1.1%), both under the 5% threshold. The conclusions don't depend on the choice, so we keep all of the data.
+Discarding the first 30 minutes changes the mean wait by 0.01 min (0.7%) and the rush P90 wait by 0.03 min (0.5%), both under the 5% threshold. The conclusions don't depend on the choice, so we keep all of the data.
 
 ----
 Warm-up period specified: none
@@ -99,7 +100,7 @@ Queue reaches operating pattern by: ~30 minutes
 Needed? N. The shop opens empty, so the start of the simulation
 matches the start of the real day. Discarding the first 30 minutes
 would remove a quarter of the morning rush and change the primary
-KPI by about 1%.
+KPI by less than 1%.
 ----
 
 ==== Section 3: Convergence Across Replications
@@ -108,18 +109,18 @@ Run increasing numbers of replications for the Baseline scenario. Metrics are co
 
 [cols="1,1,1,1,1", options="header"]
 |===
-| Replications | Mean Wait | P90 Wait | Utilization | Stable?
-| 10 | 1.83 | 6.36 | 0.52 | n/a
-| 25 | 2.06 | 6.74 | 0.54 | N (12.4%, 6.0%)
-| 50 | 2.01 | 6.45 | 0.54 | N (2.8%, 4.4%)
-| 100 | 1.95 | 6.15 | 0.54 | N (2.9%, 4.6%)
+| Replications | Mean Wait | Rush P90 Wait | Utilization | Stable?
+| 10 | 1.90 | 7.74 | 0.55 | n/a
+| 25 | 2.10 | 7.35 | 0.57 | N (10.4%, 5.0%)
+| 50 | 1.99 | 7.01 | 0.56 | N (5.2%, 4.6%)
+| 100 | 2.05 | 7.22 | 0.55 | N (2.9%, 2.9%)
 |===
 
-*Observation:* Neither wait metric meets the 2% criterion, even at 100 replications. The mean wait changes by 2.8% from 25 to 50 replications and by 2.9% from 50 to 100, and the P90 wait changes by 4.4% and 4.6%. P90 wait is a tail statistic, sensitive to the random occurrence of arrival bursts during the morning rush. These changes are small next to the differences between scenarios, and the ranking of the four scenarios is the same at 10, 25, and 50 replications.
+*Observation:* Neither wait metric meets the 2% criterion, even at 100 replications. The mean wait changes by 5.2% from 25 to 50 replications and by 2.9% from 50 to 100, and the rush P90 wait changes by 4.6% and 2.9%. The rush P90 wait is a tail statistic, sensitive to the random occurrence of arrival bursts during the morning rush. These changes are small next to the differences between scenarios, and the ranking on the rush P90 is the same at 10, 25, 50, and 100 replications: Scenarios A and B are tied for the shortest, followed by Scenario C and then the Baseline.
 
-*Final replication count:* 50. This balances runtime with precision. The 95% CI width for P90 wait at 50 replications is *±0.90 minutes*, which is adequate for distinguishing the Baseline from Scenarios A and B. It is not enough to separate the Baseline from Scenario C (a difference of about 1.4 minutes) or to say whether Scenario C meets the 5-minute target. For a production study, 100 replications would tighten the P90 estimate to about ±0.6 minutes.
+*Final replication count:* 50. This balances runtime with precision. The 95% CI for the Baseline's rush P90 wait at 50 replications is *±1.01 minutes*. The paired differences are measured more precisely, with intervals of ±0.82 minutes for Scenarios A and B and ±0.49 minutes for Scenario C, which is enough to separate all three from the Baseline. It is also enough to say that Scenario C meets the 5-minute target, since its interval of 3.44 to 4.62 minutes is entirely below 5. For a production study, 100 replications would tighten the Baseline's estimate to about ±0.7 minutes.
 
-*95% CI width for primary KPI (P90 wait):* ±0.90 min, which is acceptable (target: < 1.0 min).
+*95% CI width for primary KPI (rush P90 wait):* ±1.01 min for the Baseline, just over the target of 1.0 min. The other scenarios are under it (±0.26 for A and B, ±0.59 for C).
 
 ==== Section 4: Scenario Comparison
 
@@ -128,58 +129,58 @@ All results from 50 replications per scenario. Bold indicates best performer per
 [cols="1,1,1,1,1", options="header"]
 |===
 | Metric | Baseline | A: Rush boost | B: All-day 3 | C: Process improvement
-| Mean wait (min) | 2.01 | 0.97 | *0.26* | 1.51
-| P90 wait (min) | 6.45 | 3.34 | *0.94* | 5.01
-| Max wait (min) | 13.4 | 11.2 | *4.4* | 12.2
-| Walkaway rate (%) | 0.7% | *0.0%* | *0.0%* | <0.1%
-| Mean utilization (all day) | 0.54 | 0.49 | 0.34 | 0.52
-| Mean queue length | 0.55 | 0.27 | *0.07* | 0.42
-| Max queue length | 5.9 | 4.2 | *3.3* | 5.4
-| Customers served | 166 | 167 | 167 | 168
+| Rush P90 wait (min) | 7.01 | *1.46* | *1.46* | 4.03
+| All-day P90 wait (min) | 6.41 | 3.21 | *0.74* | 4.38
+| Mean wait (min) | 1.99 | 0.94 | *0.22* | 1.33
+| Max wait (min) | 12.5 | 11.3 | *3.7* | 11.6
+| Walkaway rate (%) | 0.3% | *0.0%* | *0.0%* | <0.1%
+| Mean utilization (all day) | 0.56 | 0.50 | 0.35 | 0.53
+| Mean queue length | 0.56 | 0.26 | *0.06* | 0.37
+| Max queue length | 5.9 | 3.9 | *3.0* | 4.8
+| Customers served | 169 | 170 | 170 | 170
 | Daily labor cost ($) | *$289* | $323 | $459 | *$289*
-| *Cost per P90-min reduced* | n/a | *$10.9/min* | $30.9/min | $0.0/min
+| *Cost per rush P90-min reduced* | n/a | $6.1/min | $30.6/min | *$0.0/min*
 |===
 
-===== Confidence interval overlap check
+===== Confidence intervals for the differences
 
-Scenarios whose CIs overlap may not be statistically distinguishable at the 95% level.
+All scenarios see the same customers in each replication, so the replications are paired. Each interval is computed from the 50 differences between the Baseline's rush P90 and the scenario's.
 
-[cols="1,1,1", options="header"]
+[cols="1,1,1,1", options="header"]
 |===
-| Comparison | CIs Overlap? | Interpretation
-| Baseline vs. A: Rush boost | *No* | Difference is statistically significant
-| Baseline vs. B: All-day 3 | *No* | Difference is statistically significant
-| Baseline vs. C: Process improvement | *Yes* | Difference may not be significant
+| Comparison | Mean Difference (min) | 95% CI | Excludes Zero?
+| Baseline vs. A: Rush boost | 5.55 | 4.73 to 6.37 | Y
+| Baseline vs. B: All-day 3 | 5.55 | 4.73 to 6.38 | Y
+| Baseline vs. C: Process improvement | 2.98 | 2.49 to 3.47 | Y
 |===
 
-Scenario C's P90 wait (5.01 min, CI: 4.40 to 5.61) overlaps with Baseline's (6.45 min, CI: 5.54 to 7.35). The improvement is real but the confidence intervals barely overlap, meaning with 50 replications we can't rule out that the difference is partly due to random variation. More replications (or a paired comparison using common random numbers) would sharpen this.
+All three improvements are statistically significant. Scenarios A and B have the same staffing from 7 to 9 AM, so their rush results are nearly identical.
 
 ===== Cost-effectiveness analysis
 
 [cols="1,1,1,1,1", options="header"]
 |===
-| Scenario | Extra Cost vs. Baseline | P90 Wait Reduction | Cost per Min Reduced | ROI Rating
-| A: Rush boost | +$34/day | −3.11 min | $10.93/min | Best
-| B: All-day 3 | +$170/day | −5.51 min | $30.85/min | Diminishing returns
-| C: Process improvement | +$0/day | −1.44 min | $0/min | Free improvement
+| Scenario | Extra Cost vs. Baseline | Rush P90 Wait Reduction | Cost per Min Reduced | ROI Rating
+| A: Rush boost | +$34/day | −5.55 min | $6.13/min | Best staffing option
+| B: All-day 3 | +$170/day | −5.55 min | $30.61/min | No added rush benefit
+| C: Process improvement | +$0/day | −2.98 min | $0/min | Free improvement
 |===
 
-Scenario A delivers 56% of Scenario B's P90 wait reduction at 20% of the cost. Scenario C delivers a smaller improvement but at zero cost. It's the rational first move.
+Scenario A delivers all of Scenario B's rush P90 wait reduction at 20% of the cost. Scenario B's additional cost shortens waits outside the rush. Scenario C delivers a smaller improvement, but it meets the target at zero cost. It's the rational first move.
 
 ==== Section 5: Results Summary
 
 ===== One-paragraph finding
 
 ----
-Adding one barista from 7 to 9 AM (Scenario A) costs $34 per day and
-cuts the P90 wait from 6.4 minutes to 3.3 minutes, well under the
-5-minute target. Under current staffing, 1 in 10 customers waits
-more than 6 minutes. With the rush boost, 9 in 10 customers wait
-less than 3.3 minutes. Process improvement alone (Scenario C) brings
-the P90 to 5.0 minutes, just over the 5-minute target, at zero
-additional cost, making it a sensible first step. Scenario B (full
-staffing increase) nearly eliminates waits but costs $170/day more
-than baseline with sharply diminishing returns beyond Scenario A.
+Under current staffing, 1 in 10 customers who arrive in the morning
+rush waits more than 7 minutes. Process improvement alone (Scenario C)
+brings the rush P90 from 7.0 to 4.0 minutes, under the 5-minute target,
+at zero additional cost, if service times fall by the 15% the owner
+expects. Adding one barista from 7 to 9 AM (Scenario A) costs $34 per
+day and cuts the rush P90 to 1.5 minutes. Scenario B (a barista added
+in every window) costs $170/day more than baseline and has the same
+rush P90 as Scenario A. It shortens waits for the rest of the day.
 ----
 
 ===== Key numbers
@@ -187,25 +188,27 @@ than baseline with sharply diminishing returns beyond Scenario A.
 [cols="1,1,1", options="header"]
 |===
 | Metric | Value | What It Means
-| Best scenario | A: Rush boost | One extra barista, morning only
-| P90 wait improvement | 6.4 → 3.3 min (−48%) | 9 out of 10 customers now wait less than 3.3 minutes
-| Mean wait improvement | 2.01 → 0.97 min (−52%) | Average wait cut in half
-| Cost of improvement | +$34/day ($323 vs. $289) | 2 barista-hours at $17/hr
-| Walkaway elimination | 0.7% → 0.0% | ~1.2 lost customers/day recovered, about $9/day
-| Cost-effectiveness | $10.93 per P90-min reduced | Lowest cost per minute of the two staffing increases
-| Free alternative | Scenario C: 6.4 → 5.0 min P90 | Process improvement at $0 additional cost
+| Scenarios that meet both constraints | C and A | C at $289/day, A at $323/day
+| Scenario C: rush P90 wait improvement | 7.0 → 4.0 min (−43%) | Under the 5-minute target at $0 additional cost
+| Scenario A: rush P90 wait improvement | 7.0 → 1.5 min (−79%) | 9 out of 10 rush customers wait less than 1.5 minutes
+| Cost of Scenario A | +$34/day ($323 vs. $289) | 2 barista-hours at $17/hr
+| Walkaway elimination | 0.3% → 0.0% | ~0.5 lost customers/day recovered, about $3/day
+| Scenario A cost-effectiveness | $6.13 per rush P90-min reduced | Lowest cost per minute of the two staffing increases
+| Afternoon P90 wait (after 2 PM) | 7.7 min in Baseline, A, and C | Only Scenario B shortens it (0.8 min)
 |===
 
 ===== Recommendation
 
 ----
-Implement Scenario C (process improvement) immediately. It costs
-nothing and gets the P90 wait to about 5.0 minutes, just over the
-5-minute target. If the 5-minute target must be met with confidence,
-add Scenario A (rush boost) at $34/day. Scenario B is only justified
-if near-zero waits are a strategic priority worth $170/day. Frame the
-decision as a staircase: $0 for "good enough," $34 for "comfortably
-under target," $170 for "virtually no waits."
+Implement Scenario C (process improvement) first, and time orders to
+check the gain. It adds no labor cost and brings the rush P90 wait to
+about 4.0 minutes, under the 5-minute target, as long as service times
+fall by at least about 10%. If they don't, or if the owner wants a wide
+margin, add Scenario A (rush boost) at $34/day. Scenario B is only
+justified if short waits all day are a strategic priority worth
+$170/day. Frame the decision as a staircase: $0 for "meets the target
+if the process change works," $34 for "comfortably under target," $170
+for "short waits all day."
 ----
 
 ===== Limitations
@@ -227,6 +230,9 @@ under target," $170 for "virtually no waits."
    long-term customer retention effects of shorter wait times. The
    true ROI of reduced waits likely exceeds the walkaway-revenue
    estimate.
+6. The 15% speed improvement in Scenario C is the owner's estimate. In
+   reruns, a 10% improvement gives a rush P90 of 4.9 minutes and a 7.5%
+   improvement gives 5.4.
 ----
 
 ==== Validation Checklist
@@ -239,9 +245,9 @@ Before presenting results to the decision maker, confirm:
 * [x] M/M/c wait time divergence is explained (transient vs. steady state)
 * [x] No warm-up period is needed because the shop opens empty
 * [x] Discarding the first 30 minutes does not materially change conclusions
-* [x] 50 replications produce CI width < 1.0 min for primary KPI (P90 wait)
+* [x] 50 replications produce a 95% CI of the difference narrow enough to separate each scenario from the Baseline on the rush P90
 * [x] Scenario rankings are stable across replication counts
-* [x] All scenario differences (except Baseline vs. C) are statistically significant
+* [x] All differences from the Baseline are statistically significant (paired CI excludes zero)
 * [x] Cost-effectiveness calculated per wait-minute reduced
 * [x] Results framed as trade-offs with actionable recommendations
 * [x] Limitations documented

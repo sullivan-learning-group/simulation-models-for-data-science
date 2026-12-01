@@ -250,8 +250,10 @@ Replications:    [Number of independent runs per scenario. 30 to 100 is
                  intervals but take longer to run.]
 Random seeds:    [Seeding strategy. Common approach: sequential from a
                  base seed (e.g., seed_i = 42 + i). All scenarios should
-                 use the same seed sequence so that differences reflect
-                 design changes, not random variation.]
+                 use the same seed sequence, and each random variable
+                 (arrivals, entity types, service times) should have its
+                 own stream, so that every scenario sees the same
+                 entities in replication i.]
 ```
 
 **Why [N] replications?** [Justify the replication count. How many entity-level

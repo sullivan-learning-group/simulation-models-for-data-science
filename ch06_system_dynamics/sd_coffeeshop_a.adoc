@@ -184,9 +184,9 @@ No competitor response. Stable demographics. No external shocks. Equipment impro
 ==== 12. Feedback Loops
 
 ----
-R1 (Growth engine): customer_base → satisfaction → word_of_mouth →
-   (SMOOTH) → acquisition_rate → customer_base, reinforced by
-   satisfaction → brand_reputation → base_acquisition_effective
+R1 (Growth engine): customer_base → word_of_mouth → (SMOOTH) →
+   acquisition_rate → customer_base. Satisfaction sets its strength,
+   directly and through brand_reputation → base_acquisition_effective
    Plain language: More satisfied customers bring more customers.
 
 B1 (Capacity constraint): customer_base → utilization →
@@ -194,7 +194,7 @@ B1 (Capacity constraint): customer_base → utilization →
    Plain language: Growth increases congestion, which pushes customers
    away. The natural brake.
 
-B2 (Price sensitivity): price_change → perceived_value → satisfaction
+B2 (Price lever, not a closed loop): price_change → perceived_value → satisfaction
    → churn_rate, plus a direct multiplier on churn_fraction
    Plain language: A management lever that weakens R1 in exchange for
    margin.

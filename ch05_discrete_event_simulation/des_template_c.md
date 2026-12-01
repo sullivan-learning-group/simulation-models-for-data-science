@@ -100,9 +100,9 @@ and the model passes the sanity check.]
 ## Section 2: Warm-Up Assessment
 
 The warm-up period exists to remove the startup artifact from summary
-statistics. Every simulation starts from an artificial initial condition (empty
-queues, idle resources), and the first batch of entities experiences
-unrealistically short waits. The warm-up discards this transient.
+statistics. A simulation of a system that never starts empty begins from an
+artificial initial condition (empty queues, idle resources), and the first batch
+of entities experiences unrealistically short waits. The warm-up discards this transient.
 
 ### Context for your system type
 
@@ -121,9 +121,9 @@ Nonstationary systems (time-varying rates):
   aggressive warm-up will cut into peak data.
 
 Terminating systems (fixed start and end, like a single business day):
-  Warm-up is typically short, just long enough for the queue to
-  start building naturally. The system is inherently transient,
-  and the transient IS the phenomenon of interest.]
+  If the real system starts each period empty, no warm-up is
+  needed. The system is inherently transient, and the transient
+  IS the phenomenon of interest.]
 ```
 
 ### Queue stabilization
@@ -214,27 +214,32 @@ metric.
 | Daily cost ($) | [value] | [value] | [value] | [value] |
 | Cost per [KPI unit] reduced | n/a | [value] | [value] | [value] |
 
-### Confidence interval overlap check
+### Confidence intervals for the differences
 
-Scenarios whose CIs overlap on the primary KPI may not be statistically
-distinguishable at the 95% level.
+Compute a 95% confidence interval for each scenario's difference from the
+baseline on the primary KPI. If scenarios share seeds, pair the replications:
+subtract replication i of the scenario from replication i of the baseline, and
+compute the interval from those differences. If the seeds are independent, use
+Welch's interval. Don't check whether the scenarios' own intervals overlap. Two
+95% intervals can overlap when the difference is significant.
 
-| Comparison | CIs Overlap? | Interpretation |
-|-----------|-------------|----------------|
-| Baseline vs. A | [Yes/No] | [Significant or not] |
-| Baseline vs. B | [Yes/No] | [Significant or not] |
-| Baseline vs. C | [Yes/No] | [Significant or not] |
+| Comparison | Mean Difference | 95% CI of Difference | Excludes Zero? |
+|-----------|-----------------|----------------------|----------------|
+| Baseline vs. A | [value] | [low, high] | [Yes/No] |
+| Baseline vs. B | [value] | [low, high] | [Yes/No] |
+| Baseline vs. C | [value] | [low, high] | [Yes/No] |
 
 ```
-[For any overlapping CIs, discuss:
+[For any difference whose interval includes zero, discuss:
   - Is the improvement real but noisy, requiring more replications?
-  - Would a paired comparison (same seeds) sharpen the estimate?
+  - Do the scenarios share random number streams? If not, common
+    random numbers would usually sharpen the estimate.
   - Is the practical difference large enough to matter even if
     statistical significance is borderline?
 
-Overlapping CIs do not mean "no difference." They mean you can't
-rule out that the difference is zero with 95% confidence at this
-replication count.]
+An interval that includes zero does not mean "no difference." It means
+you can't rule out that the difference is zero with 95% confidence at
+this replication count.]
 ```
 
 ### Cost-effectiveness analysis
@@ -331,7 +336,7 @@ Before presenting results to the decision maker, confirm:
       between scenarios
 - [ ] Scenario rankings are stable across replication counts (no rank reversals)
 - [ ] All key scenario differences are assessed for statistical significance (CI
-      overlap)
+      of the difference, paired when scenarios share seeds)
 - [ ] Cost-effectiveness calculated per unit of primary KPI improvement
 - [ ] Results framed as trade-offs with actionable recommendations
 - [ ] Limitations documented with directional impact on conclusions

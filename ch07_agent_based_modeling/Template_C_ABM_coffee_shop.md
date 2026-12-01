@@ -87,7 +87,7 @@ word-of-mouth — but not in the decision itself. See spec revision R1.
 Prices within $3.00–$7.00?                  [Y — trivially; prices never moved]
 Shares + skip fraction account for all 500? [Y — every step]
 Spatial pattern consistent with geography?  [Y]
-Skip fraction plausible (target 10–25%)?    [N — 68.7%. 43% of customers are
+Skip fraction plausible (target 10–20%)?    [N — 68.7%. 43% of customers are
                                              structurally unable to reach any
                                              shop (max_distance mean 8 on a
                                              50×50 grid); the rest is utility-
@@ -235,7 +235,7 @@ R6. Raise replications to 50 (convergence still drifting ~0.6 pts at 30).
 |--------|-------|---------------|
 | Owner median share (simultaneous start) | 41–44% | Upper bound; assumes no incumbency |
 | Owner share with 120-day incumbency probe | 31–35% | More faithful to the actual business question |
-| Served market | 57% of 500 residents | Geometry + utility exclude the rest |
+| Reachable market | 57% of 500 residents; about 31% buy on a given day | Geometry excludes the rest from reach; utility decides who buys |
 | Price wars observed | 0 in 120 runs + all probes | Pattern 2 unreachable under current spec |
 
 **Limitations** (read off the spec, plus validation findings)

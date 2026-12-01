@@ -19,6 +19,9 @@ TECHNICAL REQUIREMENTS
 
 Libraries: simpy, numpy, scipy.stats, pandas, matplotlib
 Random seed: 42 (base seed; increment per replication)
+Separate random number streams for arrivals, order types, and service
+times, spawned from the replication seed. Draw each customer's order
+type and service time on arrival.
 Store per-replication summary statistics in a DataFrame
 
 ===============================================================
@@ -27,12 +30,12 @@ CODE ARCHITECTURE
 
 Organize the code into these functions:
 
-. entity_process(env, name, resources, metrics)
+. entity_process(env, name, resources, scenario, streams, metrics)
    - The entity lifecycle from arrival through departure
    - Implement balking/reneging logic
    - Record wait time, service time, total time in system
 
-. entity_generator(env, resources, metrics)
+. entity_generator(env, resources, scenario, streams, metrics)
    - Generates entity arrivals with time-varying rates
    - Assigns entity attributes (e.g., order type)
 
@@ -56,7 +59,8 @@ REQUIRED OUTPUTS
 ===============================================================
 
 Per-replication statistics:
-- Mean wait time, P50 wait time, P90 wait time
+- Mean wait time, P50 wait time, all-day P90 wait time
+- Rush P90 wait time (customers who arrive from 7 to 9 AM)
 - Walkaway count and rate
 - Resource utilization (fraction of time busy)
 - Total entities served
@@ -64,6 +68,8 @@ Per-replication statistics:
 Cross-replication statistics:
 - Mean and 95% CI for each metric above
 - Min and max across replications
+- Mean and 95% CI of each scenario's difference from the Baseline on
+  the rush P90, paired by replication
 
 Plots:
 - Queue length over time (single representative run)

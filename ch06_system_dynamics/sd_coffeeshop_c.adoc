@@ -15,9 +15,7 @@ Any spurious loops included?                       N
 Stock definitions match real accumulations?        Y
 Delay estimates reasonable?                        Y
 Boundary matches expert's mental model?            Y: competitor response
-                                                   left exogenous, no seasonal loop
-Archetype still fits?                              Y: limits to growth (R1 + B1),
-                                                   B2 as external lever
+                                                   excluded, no seasonal loop
 Which constraint binds, and for how much
 of the horizon?                                    Staff capacity, 100% of horizon,
                                                    all four scenarios
@@ -26,7 +24,7 @@ Domain expert sign-off:                            Owner, [date]
 
 The 4 FTE staffing ceiling caps capacity at 520 customers/month. Upgraded
 equipment would support 700, so the `min()` never selects the equipment side and
-the throughput half of the $15,000 is unusable.
+none of the added throughput can be used.
 
 '''
 
@@ -69,7 +67,7 @@ limitation.
 | Test | Setting | Expected | Observed | Pass?
 | No acquisition | base_acquisition = 0, wom_coefficient = 0 | Decays toward zero | 400 → 95 | Y
 | No churn | base_churn = 0 | Grows without bound | 400 → 859, still climbing | Y
-| Zero delay | all delays → 0 | Immediate steady state | Settles by month 0.2; Scenario A 446.7 vs 447.0 | Y
+| Zero delay | all delays → 0 | Delay stocks follow their inputs at once; customer base still adjusts over months | Scenario A reaches 446.7 at month 24, vs 447.0 | Y
 | Extreme price hike | price_change = +100% | Rapid customer loss | 400 → 124 | Y
 | Infinite capacity | wait_time_pressure = 0 | B1 inactive, R1 dominates | Scenario A 510 vs 447 | Y
 |===
@@ -96,11 +94,14 @@ All four pass only after the `brand_reputation` fix in section 2.
 Reference mode 1
   Pattern:              Traffic dipped after the March price increase,
                         then partially recovered
-  Triggering inputs:    price_change = +10% at t = 0
+  Triggering inputs:    price_change = +10% at t = 1.0
   Observed outcome:     Traffic down ~8% by June, 3-month lag
-  Model prediction:     Scenario B down 8.5% at month 3, 400 → 366 by month 12
-  Qualitative match?    Y
-  Quantitative match?   Y, within 20%
+  Model prediction:     Scenario B down 2.8% at month 4, three months after
+                        the price step (400 → 389), and 8.5% by month 12
+                        (366). It keeps falling, to 346 at month 24
+  Qualitative match?    N. The model has no mechanism for a partial
+                        recovery
+  Quantitative match?   N. The three-month drop is 2.8%, not ~8%
 ----
 
 No second historical reference mode available.
@@ -116,10 +117,13 @@ Measured on Scenario A.
 | Phase | Expected | Observed | Match?
 | Months 0 to 6 | R1 | +21.3 customers; wait pressure 0.055 → 0.172 | Y
 | Months 6 to 18 | R1, weakening | +23.0 customers; wait pressure 0.172 → 0.299 | Y
-| Months 18 to 24 | B1 at parity | +2.6 customers; wait pressure 0.299 → 0.313 | Y
+| Months 18 to 24 | B1 at parity | +2.6 customers; wait pressure 0.299 → 0.313; R1 +6.51 against B1 −2.30 customers/month | N
 |===
 
-The prediction holds only at a 4 FTE ceiling. At 5 FTE the staffing rule holds
+The parity prediction does not hold. At the 4 FTE ceiling, B1's contribution grows
+from 11% of R1's in months 0 to 6 to 35% in months 18 to 24, but R1 dominates in
+every phase. Growth slows because churn rises with the customer base and B1 adds
+to it. At 5 FTE the staffing rule holds
 utilization near 0.77 for the whole run, wait pressure never exceeds 0.074, and
 disabling B1 moves the endpoint by 18 customers. B1 is present but inert.
 
@@ -236,7 +240,9 @@ Output: Scenario A customer base at month 24. Base 447.0.
 | B2 | Disabled in Scenario C | 447.0 | Exactly Scenario A
 |===
 
-*Structural finding:* B1 does more work than R1. Growth is running into a staffing
+*Structural finding:* Disabling B1 moves the endpoint more than disabling R1 (63
+customers against 38), even though R1's monthly contribution is larger in every
+phase (section 5). Growth is running into a staffing
 wall, not an equipment wall.
 
 '''
@@ -278,16 +284,18 @@ figure is a diagnostic, since nothing validates the model past month 24.
 
 ----
 Combined scenario underperforms its
-single-lever constituents?          Y, on customer base
-Which scenario and loop?            Scenario C ends 32.5 customers below
+single-lever constituents?          N, on customer base: C (415) falls between
+                                    A (447) and B (346)
+Price lever's effect:               Scenario C ends 32.5 customers below
                                     Scenario A (415 vs 447). Setting
                                     price_sensitivity and value_sensitivity
                                     to zero in C returns exactly 447.0,
-                                    confirming B2
+                                    confirming that the price lever (B2)
+                                    accounts for the gap
 ----
 
 B2 reaches churn within weeks. R1 must clear an 8-week reputation smooth and a
-6-week word-of-mouth smooth first. On cash the resistance reverses: C beats A by
+6-week word-of-mouth smooth first. On cash the order reverses: C beats A by
 $5,758.
 
 '''
@@ -320,7 +328,7 @@ improvement takes two to three months to reach new customers.
 | Sensitivity risk | 70% of runs show no payback in 24 months | Growth robust at 100%, payback is not
 | Top driver, level | base_acquisition, ST 0.457 | Walk-in traffic, exogenous
 | Top driver, timing | customers_per_fte, ST 0.656 | Barista productivity sets payback
-| Policy resistance flag | Y | Scenario C, loop B2
+| Policy resistance flag | N, on customer base | Scenario C falls between A and B
 |===
 
 *Recommendation*
@@ -334,8 +342,8 @@ gets there, at a cost of 32 customers and a weaker word-of-mouth
 position in year three.
 
 Price the staffing constraint before committing. Four baristas cap the
-shop at 520 customers a month against equipment rated for 700, so about
-a third of what the $15,000 buys cannot be used, and barista
+shop at 520 customers a month against equipment rated for 700, so
+none of the added throughput can be used, and barista
 productivity is the largest single driver of when payback lands.
 ----
 

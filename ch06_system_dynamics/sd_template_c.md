@@ -2,8 +2,9 @@
 
 Run these checks after your model produces results. System dynamics validation is
 fundamentally different from Monte Carlo and DES: the model is deterministic, so
-there are no confidence intervals or convergence checks. Instead, validate the
-structure first, then the behavior.
+there are no confidence intervals and no replication convergence checks. Check
+instead that results don't change with a smaller time step or tighter solver
+tolerance. Validate the structure first, then the behavior.
 
 **Key difference from Monte Carlo and DES validation:** Adds structural
 validation (does the model have the right feedback loops?) and dimensional
@@ -30,7 +31,6 @@ Do stock definitions match real accumulations?     [Y/N]
 Are delay estimates reasonable?                    [Y/N: note any contested]
 Does the boundary (endogenous/exogenous/excluded)
 match the expert's mental model?                   [Y/N: note any disputes]
-Archetype identified in Template A still fits?     [Y/N: name the archetype]
 Which constraint from Template A section 11 binds,
 and for how much of the horizon?                   [name it and give the share]
 Domain expert sign-off:                            [Name / Date / Notes]
@@ -92,7 +92,7 @@ Set parameters to extreme values and verify the model behaves sensibly.
 |------|------------------|-------------------|----------|-------|
 | No acquisition | all acquisition terms = 0 | Stock decays toward zero | | Y/N |
 | No churn | churn_fraction = 0 | Stock grows without bound | | Y/N |
-| Zero delay | all delays → 0 | System reaches steady state immediately | | Y/N |
+| Zero delay | all delays → 0 | Delay stocks follow inputs at once; other stocks still adjust | | Y/N |
 | Extreme price hike | price_change = +100% | Rapid customer loss | | Y/N |
 | Infinite capacity | balancing-loop pressure = 0 | B inactive, R dominates | | Y/N |
 

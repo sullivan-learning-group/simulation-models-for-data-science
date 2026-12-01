@@ -190,7 +190,8 @@ rules that prevent impossible or invalid values. Examples:]
 
 ```
 [Compute the expected value of the output variable using the mean of each
-input. This provides a sanity check for simulation results. Show your work:]
+input. This is exact only for sums of inputs or products of independent
+inputs. Otherwise treat it as a rough check. Show your work:]
 
 E[variable_1] = [calculation]
 E[variable_2] = [calculation]
@@ -251,7 +252,7 @@ Generate a complete Python Monte Carlo simulation from the specification above.
 Structure:
 - Use numpy for random sampling with seed=[seed from Section 5]
 - Use scipy.stats for any distributions not natively supported by numpy
-  (e.g., lognormal, triangular, beta)
+  (e.g., PERT as a rescaled beta, or a truncated normal)
 - Return results as a pandas DataFrame with columns: iteration,
   [list all input variable names], [output_variable]
 - Separate functions for: input sampling, model logic, simulation loop,

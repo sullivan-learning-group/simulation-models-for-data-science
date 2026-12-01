@@ -21,9 +21,10 @@ morning rush while keeping daily labor cost under $350?
 *Key Performance Indicators (KPIs)*
 
 ----
-Primary KPI:    P90 wait time, the wait that 90% of customers experience
-                or less. Target: under 5 minutes.
-Secondary KPIs: Average wait time, walkaway rate (% of arriving customers
+Primary KPI:    Rush P90 wait time, the wait that 90% of customers who
+                arrive from 7 to 9 AM experience or less. Target: under
+                5 minutes.
+Secondary KPIs: All-day P90 wait time, average wait time, walkaway rate (% of arriving customers
                 who leave because the line is too long), barista utilization
                 (fraction of time each barista is actively making drinks).
 Cost metric:    Daily labor cost per scenario (baristas × hours × $17/hr).
@@ -34,8 +35,9 @@ Cost metric:    Daily labor cost per scenario (baristas × hours × $17/hr).
 ----
 1. Arrival patterns are based on two weeks of POS hourly traffic reports
    collected during a typical (non-holiday) period. The daily total of
-   166 customers matches a typical Saturday in the Chapter 4 dataset
-   (Friday mean: 143, Saturday mean: 166).
+   166 customers is the average for those two weeks. It is about the
+   level of a typical Saturday in the Chapter 4 dataset (Friday mean:
+   143, Saturday mean: 166).
 2. Service times are based on a 3-day stopwatch study of ~200 orders,
    with lognormal distributions fit using the techniques from Chapter 3.
 3. All baristas are equally skilled. Service time distributions do not
@@ -211,7 +213,7 @@ Baseline daily cost:
 ==== Section 5: Arrival Process
 
 
-Arrivals follow a Poisson process (exponential interarrival times) with rates that change by time of day. Rates are derived from two weeks of POS hourly traffic reports. The daily total of 166 customers matches a typical Saturday in the Chapter 4 dataset.
+Arrivals follow a Poisson process (exponential interarrival times) with rates that change by time of day. Rates are derived from two weeks of POS hourly traffic reports. The daily total of 166 customers is the average for those two weeks, and is about the level of a typical Saturday in the Chapter 4 dataset.
 
 
 [cols="1,1,1,1,1", options="header"]
@@ -261,7 +263,7 @@ Arrivals follow a Poisson process (exponential interarrival times) with rates th
 |===
 
 
-*Calibration note:* The Chapter 4 dataset contains 2 years of daily customer counts with weekday mean = 136, Friday mean = 143, and Saturday mean = 166. A daily total of 166 matches a typical Saturday, representing a busy day. The morning rush (7 AM to 9 AM) accounts for 36% of daily traffic, which is consistent with observed patterns in coffee shop POS data.
+*Calibration note:* The Chapter 4 dataset contains 2 years of daily customer counts with weekday mean = 136, Friday mean = 143, and Saturday mean = 166. The two-week average of 166 is about the level of a typical Saturday, so it represents busier days than the dataset's average. The morning rush (7 AM to 9 AM) accounts for 36% of daily traffic, which is consistent with observed patterns in coffee shop POS data.
 
 
 ==== Section 6: Service Process
@@ -343,9 +345,10 @@ Replications:    50 independent runs per scenario. Each replication uses
                  a different random seed to produce an independent sample
                  of the day's operations.
 Random seeds:    Sequential from base seed 42. Replication i uses seed
-                 42 + i. All scenarios use the same seed sequence so that
-                 differences between scenarios reflect staffing changes,
-                 not random variation.
+                 42 + i. All scenarios use the same seed sequence.
+                 Arrivals, order types, and service times each have
+                 their own random number stream, so replication i has
+                 the same customers in every scenario.
 ----
 
 *Why 50 replications?* Each replication simulates one day with ~166 customer arrivals. With 50 replications, we have ~8,300 simulated customer experiences per scenario, which is sufficient to produce tight 95% confidence intervals on mean wait time (typically ±0.3 minutes) and stable P90 estimates. Convergence will be verified in DES Specification C by checking that doubling replications changes the mean by less than 2%.
@@ -541,7 +544,7 @@ Revenue recovery depends on the walkaway rate the simulation produces.
 | Stopwatch time study (~200 orders, 3 days)
 | Introduced in Chapter 5, fit using Chapter 3 techniques
 
-| Balking threshold (queue > 8)
+| Balking threshold (queue ≥ 8)
 | Owner estimate (not systematically measured)
 | Introduced in Chapter 5
 

@@ -6,8 +6,9 @@ Business question:
     What staffing configuration minimizes customer wait time during the
     morning rush while keeping daily labor cost under $350?
 
-Primary KPI : P90 wait time (target < 5 min)
-Secondary   : mean wait, walkaway rate, barista utilization
+Primary KPI : P90 wait time of customers who arrive in the morning rush
+              (7-9 AM; target < 5 min)
+Secondary   : all-day P90 wait, mean wait, walkaway rate, utilization
 Cost metric : daily labor cost = barista-hours × $17/hr
 
 Four scenarios are compared:
@@ -41,6 +42,9 @@ HOURLY_WAGE = 17       # $/hr per barista
 REVENUE_PER_CUSTOMER = 7.00
 
 BALK_THRESHOLD = 8     # customer leaves if queue length >= 8
+
+RUSH = (0, 120)        # 7-9 AM, in minutes after opening
+P90_TARGET = 5.0       # minutes, for customers who arrive in the rush
 
 BASE_SEED = 42
 N_REPLICATIONS = 50
@@ -140,6 +144,24 @@ def _arrival_rate(t: float) -> float:
     return 0.0  # after last window — no new arrivals
 
 
+# ── helper: one random stream per random variable ────────────────────
+# Arrivals, order types, and service times each get their own generator.
+# A staffing change then can't shift the arrival or order draws, so every
+# scenario sees the same customers in replication i.
+
+@dataclass
+class Streams:
+    """The random number generators for one replication."""
+    arrivals: np.random.Generator
+    orders: np.random.Generator
+    service: np.random.Generator
+
+
+def make_streams(seed: int) -> Streams:
+    children = np.random.SeedSequence(seed).spawn(3)
+    return Streams(*(np.random.default_rng(c) for c in children))
+
+
 # ── helper: draw service time ────────────────────────────────────────
 
 def _draw_service_time(order_type: str, rng: np.random.Generator,
@@ -177,7 +199,7 @@ def entity_process(
     name: str,
     baristas: simpy.Resource,
     scenario: Scenario,
-    rng: np.random.Generator,
+    streams: Streams,
     metrics: List[dict],
 ):
     """
@@ -189,11 +211,15 @@ def entity_process(
     name      : unique customer identifier.
     baristas  : SimPy Resource representing the barista pool.
     scenario  : Scenario object (for service multiplier look-up).
-    rng       : numpy random Generator for this replication.
+    streams   : random number generators for this replication.
     metrics   : mutable list that collects per-customer records.
     """
     arrival_time = env.now
-    order_type = _assign_order_type(rng)
+    order_type = _assign_order_type(streams.orders)
+    # Draw the service time on arrival, even for a customer who then balks,
+    # so that customer k has the same draw in every scenario.
+    multiplier = scenario.service_multiplier_at(arrival_time)
+    service_time = _draw_service_time(order_type, streams.service, multiplier)
 
     # ── balking check ────────────────────────────────────────────────
     if _queue_length(baristas) >= BALK_THRESHOLD:
@@ -215,8 +241,6 @@ def entity_process(
         wait_time = service_start - arrival_time
 
         # ── service ──────────────────────────────────────────────────
-        multiplier = scenario.service_multiplier_at(arrival_time)
-        service_time = _draw_service_time(order_type, rng, multiplier)
         yield env.timeout(service_time)
 
         metrics.append({
@@ -234,7 +258,7 @@ def entity_generator(
     env: simpy.Environment,
     baristas: simpy.Resource,
     scenario: Scenario,
-    rng: np.random.Generator,
+    streams: Streams,
     metrics: List[dict],
 ):
     """
@@ -250,7 +274,7 @@ def entity_generator(
             break  # past closing; no more arrivals
 
         # draw inter-arrival time (minutes)
-        iat = rng.exponential(60.0 / rate)
+        iat = streams.arrivals.exponential(60.0 / rate)
         yield env.timeout(iat)
 
         # stop generating if we've passed the closing time
@@ -259,7 +283,7 @@ def entity_generator(
 
         customer_id += 1
         env.process(
-            entity_process(env, f"C{customer_id}", baristas, scenario, rng, metrics)
+            entity_process(env, f"C{customer_id}", baristas, scenario, streams, metrics)
         )
 
 
@@ -303,7 +327,7 @@ def run_single_replication(
     df_customers : DataFrame with one row per customer.
     queue_trace  : list of (time, queue_length) snapshots for plotting.
     """
-    rng = np.random.default_rng(seed)
+    streams = make_streams(seed)
     env = simpy.Environment()
 
     # start with the first window's capacity
@@ -325,7 +349,7 @@ def run_single_replication(
     env.process(queue_monitor(env, baristas, queue_trace))
 
     # ── arrival generator ────────────────────────────────────────────
-    env.process(entity_generator(env, baristas, scenario, rng, metrics))
+    env.process(entity_generator(env, baristas, scenario, streams, metrics))
 
     # run until all customers served (give extra time for drain-out)
     env.run(until=SIM_DURATION + 120)
@@ -341,6 +365,9 @@ def summarize_replication(df: pd.DataFrame, scenario: Scenario) -> dict:
     served = df_warm[df_warm["outcome"] == "served"]
     walkaways = df_warm[df_warm["outcome"] == "walkaway"]
 
+    rush = served[(served["arrival_time"] >= RUSH[0])
+                  & (served["arrival_time"] < RUSH[1])]
+
     n_total = len(df_warm)
     n_served = len(served)
     n_walkaways = len(walkaways)
@@ -354,6 +381,8 @@ def summarize_replication(df: pd.DataFrame, scenario: Scenario) -> dict:
         "mean_wait": served["wait_time"].mean() if n_served > 0 else np.nan,
         "p50_wait": served["wait_time"].quantile(0.50) if n_served > 0 else np.nan,
         "p90_wait": served["wait_time"].quantile(0.90) if n_served > 0 else np.nan,
+        "p90_rush": (rush["wait_time"].quantile(0.90)
+                     if len(rush) > 0 else np.nan),
         "max_wait": served["wait_time"].max() if n_served > 0 else np.nan,
         "mean_service": served["service_time"].mean() if n_served > 0 else np.nan,
         "mean_total": served["total_time"].mean() if n_served > 0 else np.nan,
@@ -424,6 +453,21 @@ def ci_95(series: pd.Series) -> Tuple[float, float]:
     return (m - t_crit * se, m + t_crit * se)
 
 
+def paired_difference(baseline: pd.DataFrame, scenario: pd.DataFrame,
+                      col: str) -> Tuple[float, float, float]:
+    """
+    Mean of (baseline - scenario) and its 95% confidence interval.
+
+    Replication i of each scenario serves the same customers, so the rows
+    are paired. The difference is significant at the 5% level when the
+    interval excludes zero.
+    """
+    diff = baseline[col].reset_index(drop=True) - \
+        scenario[col].reset_index(drop=True)
+    lo, hi = ci_95(diff)
+    return diff.mean(), lo, hi
+
+
 def compare_scenarios(results: Dict[str, pd.DataFrame]) -> pd.DataFrame:
     """
     Build a side-by-side comparison table across scenarios.
@@ -439,6 +483,7 @@ def compare_scenarios(results: Dict[str, pd.DataFrame]) -> pd.DataFrame:
     rows = []
     for name, df in results.items():
         lo_wait, hi_wait = ci_95(df["mean_wait"])
+        lo_rush, hi_rush = ci_95(df["p90_rush"])
         lo_p90, hi_p90 = ci_95(df["p90_wait"])
         lo_walk, hi_walk = ci_95(df["walkaway_rate"])
 
@@ -447,10 +492,12 @@ def compare_scenarios(results: Dict[str, pd.DataFrame]) -> pd.DataFrame:
             "Daily Cost": f"${df['daily_cost'].iloc[0]:.0f}",
             "Mean Wait (min)": f"{df['mean_wait'].mean():.2f}",
             "  95% CI": f"[{lo_wait:.2f}, {hi_wait:.2f}]",
+            "Rush P90 (min)": f"{df['p90_rush'].mean():.2f}",
+            " 95% CI": f"[{lo_rush:.2f}, {hi_rush:.2f}]",
             "P90 Wait (min)": f"{df['p90_wait'].mean():.2f}",
             "  95% CI ": f"[{lo_p90:.2f}, {hi_p90:.2f}]",
             "Walkaway Rate": f"{df['walkaway_rate'].mean():.1%}",
-            "  95% CI  ": f"[{lo_walk:.1%}, {hi_walk:.1%}]",
+            "  95% CI  ": f"[{max(0.0, lo_walk):.1%}, {hi_walk:.1%}]",
             "Avg Served/Day": f"{df['n_served'].mean():.1f}",
         })
 
@@ -531,7 +578,7 @@ def plot_scenario_comparison(results: Dict[str, pd.DataFrame],
 
     metrics = [
         ("mean_wait", "Mean Wait (min)"),
-        ("p90_wait", "P90 Wait (min)"),
+        ("p90_rush", "Rush P90 Wait (min)"),
         ("walkaway_rate", "Walkaway Rate"),
         ("n_served", "Customers Served / Day"),
     ]
@@ -548,8 +595,8 @@ def plot_scenario_comparison(results: Dict[str, pd.DataFrame],
                     capsize=4, linewidth=1.5)
 
         # add a target line for P90 wait
-        if col == "p90_wait":
-            ax.axhline(5, color="red", linestyle="--", alpha=0.6, label="Target (5 min)")
+        if col == "p90_rush":
+            ax.axhline(P90_TARGET, color="red", linestyle="--", alpha=0.6, label="Target (5 min)")
             ax.legend(fontsize=7)
 
         if col == "walkaway_rate":
@@ -640,11 +687,14 @@ def main():
         print(f"  Mean wait:     {df_summary['mean_wait'].mean():.2f} min "
               f"(95% CI: [{ci_95(df_summary['mean_wait'])[0]:.2f}, "
               f"{ci_95(df_summary['mean_wait'])[1]:.2f}])")
-        print(f"  P90 wait:      {df_summary['p90_wait'].mean():.2f} min "
+        print(f"  Rush P90 wait: {df_summary['p90_rush'].mean():.2f} min "
+              f"(95% CI: [{ci_95(df_summary['p90_rush'])[0]:.2f}, "
+              f"{ci_95(df_summary['p90_rush'])[1]:.2f}])")
+        print(f"  All-day P90:   {df_summary['p90_wait'].mean():.2f} min "
               f"(95% CI: [{ci_95(df_summary['p90_wait'])[0]:.2f}, "
               f"{ci_95(df_summary['p90_wait'])[1]:.2f}])")
         print(f"  Walkaway rate: {df_summary['walkaway_rate'].mean():.1%} "
-              f"(95% CI: [{ci_95(df_summary['walkaway_rate'])[0]:.1%}, "
+              f"(95% CI: [{max(0.0, ci_95(df_summary['walkaway_rate'])[0]):.1%}, "
               f"{ci_95(df_summary['walkaway_rate'])[1]:.1%}])")
         print(f"  Avg served:    {df_summary['n_served'].mean():.1f} / day")
 
@@ -656,10 +706,21 @@ def main():
     # The full table, with its confidence intervals, is wider than a printed
     # page. Print the point estimates; the intervals are in the lines above.
     compact = comparison[["Scenario", "Daily Cost", "Mean Wait (min)",
-                          "P90 Wait (min)", "Walkaway Rate", "Avg Served/Day"]]
-    compact.columns = ["Scenario", "Cost", "Mean wait", "P90 wait",
-                       "Walkaway", "Served/day"]
+                          "Rush P90 (min)", "P90 Wait (min)",
+                          "Walkaway Rate", "Avg Served/Day"]]
+    compact.columns = ["Scenario", "Cost", "Mean wait", "Rush P90",
+                       "All-day P90", "Walkaway", "Served/day"]
     print(compact.to_string(index=False))
+
+    # ── paired differences ───────────────────────────────────────────
+    print("\n" + "=" * 70)
+    print("  RUSH P90 REDUCTION VS. BASELINE (paired by replication)")
+    print("=" * 70)
+    for name, df in all_summaries.items():
+        if name == "Baseline":
+            continue
+        d, lo, hi = paired_difference(all_summaries["Baseline"], df, "p90_rush")
+        print(f"  {name + ':':<24}{d:.2f} min (95% CI: [{lo:.2f}, {hi:.2f}])")
 
     # ── cost-effectiveness ───────────────────────────────────────────
     print("\n" + "=" * 70)
@@ -683,9 +744,9 @@ def main():
         print(f"    Estimated revenue gain:  ${revenue_gain:+.0f}/day")
         print(f"    Net daily benefit:       ${net_benefit:+.0f}/day")
         meets_budget = df["daily_cost"].iloc[0] <= 350
-        meets_p90 = df["p90_wait"].mean() < 5.0
+        meets_p90 = df["p90_rush"].mean() < P90_TARGET
         print(f"    Under $350 budget?       {'Yes' if meets_budget else 'No'}")
-        print(f"    P90 wait < 5 min?        {'Yes' if meets_p90 else 'No'}")
+        print(f"    Rush P90 < 5 min?        {'Yes' if meets_p90 else 'No'}")
 
     # ── generate plots ───────────────────────────────────────────────
     print("\nGenerating plots...")

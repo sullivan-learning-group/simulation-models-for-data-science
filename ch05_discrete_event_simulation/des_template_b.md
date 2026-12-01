@@ -188,9 +188,13 @@ CODE QUALITY GUIDELINES
    entities in service or in queue have completed. Do not
    truncate mid-service.
 
-3. Reproducibility: every random draw must use the replication's
-   seeded RNG, never the global numpy random state. Pass the
-   RNG object explicitly to all functions that draw random numbers.
+3. Reproducibility and common random numbers: create a separate
+   RNG stream for each random variable (arrivals, entity types,
+   service times, patience) by spawning them from the replication
+   seed with numpy's SeedSequence. Never use the global numpy random
+   state. Draw all of an entity's random values when it arrives, so
+   that entity k has the same values in every scenario. Pass the
+   streams explicitly to all functions that draw random numbers.
 
 4. Resource capacity changes: SimPy's Resource does not natively
    support dynamic capacity. Use a background process that
