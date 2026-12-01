@@ -192,7 +192,8 @@ and are not in the Sobol set. Two parameters outside the table also outrank
 
 ----
 Method:            Sobol, first-order and total-order
-Runs:              5,632 parameter sets (SALib, N = 512), each run twice
+Runs:              45,056 parameter sets (SALib, N = 4,096, seed 1), each
+                   run as the baseline and as Scenario A
 Parameters varied: base_acquisition, target_load_per_fte, customers_per_fte,
                    wom_coefficient, conversion_rate, base_churn,
                    price_sensitivity, wom_delay, retention_strength
@@ -205,24 +206,28 @@ missing from set?  N among the ranked parameters. An earlier six-parameter set
 [options="header"]
 |===
 | Parameter | ST, customer base @ 24 mo | ST, payback month
-| base_acquisition | 0.457 | 0.451
-| customers_per_fte | 0.237 | 0.656
-| base_churn | 0.192 | 0.144
-| target_load_per_fte | 0.087 | 0.313
-| wom_coefficient | 0.058 | 0.229
-| retention_strength | 0.024 | 0.274
-| conversion_rate | 0.017 | 0.079
-| wom_delay | 0.000 | 0.004
+| base_acquisition | 0.447 | 0.426
+| customers_per_fte | 0.242 | 0.633
+| base_churn | 0.186 | 0.161
+| target_load_per_fte | 0.085 | 0.298
+| wom_coefficient | 0.057 | 0.178
+| retention_strength | 0.023 | 0.366
+| conversion_rate | 0.016 | 0.097
+| wom_delay | 0.000 | 0.012
 | price_sensitivity | 0.000 | 0.000
 |===
 
-Customer base: mean 432, p10 335, p90 514. Payback month: mean 31.9, p10 21.9,
+Customer base: mean 431, p10 334, p90 515. Payback month: mean 31.9, p10 21.9,
 p90 36.0, with non-payback coded as 36.
 
 `base_acquisition` drives the level; `customers_per_fte` drives the timing. The
 decision is a timing decision. Scenario A beats its baseline on customers in
 *100%* of runs and fails to pay back within 24 months in *70%*. `wom_delay`
-is zero on both outputs.
+is zero on customer base and close to zero on payback month.
+
+The payback indices depend on how runs with no payback are coded. They are coded
+as month 36 here. The top two drivers do not change if those runs are coded as
+month 24, but the smaller indices do.
 
 ===== 7c. Structural sensitivity
 
@@ -326,8 +331,8 @@ improvement takes two to three months to reach new customers.
 | Payback, Scenario A | None within 24 months | $10,402 of $15,000 recovered
 | Payback, Scenario C | Month 22.6 | Margin arrives before customer loss
 | Sensitivity risk | 70% of runs show no payback in 24 months | Growth robust at 100%, payback is not
-| Top driver, level | base_acquisition, ST 0.457 | Walk-in traffic, exogenous
-| Top driver, timing | customers_per_fte, ST 0.656 | Barista productivity sets payback
+| Top driver, level | base_acquisition, ST 0.447 | Walk-in traffic, exogenous
+| Top driver, timing | customers_per_fte, ST 0.633 | Barista productivity sets payback
 | Policy resistance flag | N, on customer base | Scenario C falls between A and B
 |===
 
@@ -357,8 +362,9 @@ productivity is the largest single driver of when payback lands.
 - Two unmeasured structural parameters carry the conclusion: the
   wait-pressure ramp at utilization 0.75 and the brand_reputation
   initialization at 76.5.
-- The word-of-mouth delay has no measurable effect on either output
-  (Sobol total-order 0.000) despite three sections of specification.
+- The word-of-mouth delay has no measurable effect on customer base
+  (Sobol total-order 0.000) and little on payback month (0.012)
+  despite three sections of specification.
 - A fifth barista is not modeled. Raising max_fte to 5 reaches 492
   customers but omits the added payroll.
 - Deterministic core. Variability appears only through the stochastic

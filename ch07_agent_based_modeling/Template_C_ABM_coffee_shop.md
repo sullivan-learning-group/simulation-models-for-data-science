@@ -235,7 +235,7 @@ R6. Raise replications to 50 (convergence still drifting ~0.6 pts at 30).
 |--------|-------|---------------|
 | Owner median share (simultaneous start) | 41–44% | Upper bound; assumes no incumbency |
 | Owner share with 120-day incumbency probe | 31–35% | More faithful to the actual business question |
-| Reachable market | 57% of 500 residents; about 31% buy on a given day | Geometry excludes the rest from reach; utility decides who buys |
+| Reachable market | 57% of 500 residents; about 31% buy on a given day under quality positioning | Geometry excludes the rest from reach; utility decides who buys |
 | Price wars observed | 0 in 120 runs + all probes | Pattern 2 unreachable under current spec |
 
 **Limitations** (read off the spec, plus validation findings)
