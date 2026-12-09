@@ -114,7 +114,7 @@ def maxd_probe():
 
 
 def delayed_entry_probe():
-    """Spec-variant probe: the incumbents trade alone for 120 days and the
+    """Spec-variant probe: the incumbents trade alone for 119 days and the
     owner enters on day 120, so the incumbents arrive with accumulated
     loyalty. Reports mean and median because the chapter and Template C
     quote different statistics for this run."""

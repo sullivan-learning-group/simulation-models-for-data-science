@@ -8,9 +8,9 @@ Completed ODD-based spec for the coffee shop market entry model in Chapter 7. Co
 
 ## Section 0: Business Context *(book addition — not part of ODD)*
 
-**Business Question:** If our owner opens a second location in this neighborhood, what market share can she expect after 12 months, and how does the outcome change based on her pricing strategy?
+**Business Question:** If our owner opens a second location in this neighborhood, what market share can they expect after 12 months, and how does the outcome change based on their pricing strategy?
 
-**Decision and Decision-Maker:** The coffee shop owner is deciding whether to open a second location in a neighborhood where a national chain and a local artisan roaster already operate, and — if she enters — which positioning strategy to adopt.
+**Decision and Decision-Maker:** The coffee shop owner is deciding whether to open a second location in a neighborhood where a national chain and a local artisan roaster already operate, and — if they enter — which positioning strategy to adopt.
 
 **Scenarios to Compare**
 

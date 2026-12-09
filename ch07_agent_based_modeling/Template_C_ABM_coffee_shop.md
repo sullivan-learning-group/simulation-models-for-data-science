@@ -1,13 +1,12 @@
 # ABM Template C — Completed: Neighborhood Coffee Market (ODD-Based)
 
 Validation record for the coffee shop market model, keyed to the ODD spec in
-Template_A_ABM_coffee_shop.md and the generated code in `code/coffee_shop_abm.py`
+Template_A_ABM_coffee_shop.md and the generated code in `coffee_shop_abm.py`
 (Mesa 3.3.1, seeds 42–71). **All numbers below are from actual model runs**
-(120 core replications + probes; see `code/run_experiments.py` and
-`code/results/`). This replaces the earlier illustrative version — the real model
-contradicts several of its projected findings, and those contradictions are the
-most valuable output of the validation. Full narrative in
-`coffee_shop_validation_report.md`.
+(120 core replications + probes; see `run_experiments.py`, which writes them
+to `results/`). The real model contradicts several of the findings the spec
+projected, and those contradictions are the most valuable output of the
+validation.
 
 **Calibration deltas applied before these runs (documented spec deviations):**
 
@@ -29,8 +28,9 @@ Tie-breaking draws from the seeded RNG.
 120-step run for all 500 customers × 3 shops. Gains and decay match parameter
 values.
 
-**word_of_mouth:** Fires at p = 0.1 among eligible customers; 159 customers
-eligible (neighbors + positive loyalty) after 60 steps; boost +0.02 confirmed.
+**word_of_mouth:** Fired in 871 of 9,126 eligible calls over 60 steps, a rate of
+0.095 against p = 0.1; 159 customers eligible (neighbors + positive loyalty)
+after 60 steps; boost +0.02 confirmed in every firing, capped at loyalty 1.0.
 
 **adapt_strategy / periodic timing:** Fired at exactly steps 30, 60, 90, at the
 end-of-step position per the Element 3 schedule. **PASS.**
@@ -56,10 +56,12 @@ Observation: mean experienced quality adjusted for crowding      [N]
 
 ---
 
-The code departs from the spec in four ways. It uses two seeded generators
+The code departs from the spec in five ways. It uses two seeded generators
 (Python's and NumPy's) rather than one. It does not collect revenue per shop
 or agent-level data at each step. Its mean experienced quality is not adjusted
 for crowding, which makes no difference here because capacity never binds.
+It has no `analyze_replications` function and draws no plots;
+`run_experiments.py` writes the results to CSV and NPZ files instead.
 
 ## Section 3: Pattern-Oriented Validation (Macro Level)
 
@@ -71,7 +73,7 @@ Sections 1–2).
 |---|--------------------------|-----------|----------|
 | 1 | Market share stabilizes after ~100 steps | **NO — stronger than stabilization: the market is frozen from day 1.** | Within-run CV of daily owner share ≤ 0.008 in *every* 50-day window, including days 0–50 (median 0). Every window meets the 5% CV test, but only because the market never moved. The pattern predicts stabilization after a loyalty-formation period, and there is none. |
 | 2 | Price war emerges in some replications | **NO — 0 of 120 core runs; no shop changed price in any core run or in the delayed-entry probe.** | Price min = max = base price for every shop, every scenario. |
-| 3 | Spatial clustering of loyalty with contested boundaries | **YES (with caveat)** | Clear territories in the loyalty map (Figure: spatial_loyalty). Caveat: the pattern is static geometric sorting present from day 1, not a structure that *develops*. |
+| 3 | Spatial clustering of loyalty with contested boundaries | **YES (with caveat)** | Clear territories in the loyalty map (Figure 7-3 in the book). Caveat: the pattern is static geometric sorting present from day 1, not a structure that *develops*. |
 | 4 | Quality positioning → narrower outcome range than competitive pricing | **NO** | Std of owner share: 0.041 (quality) vs. 0.038 (competitive). Without price wars there is no mechanism to widen the competitive-pricing range. |
 | 5 | Artisan survives on smaller, more loyal base | **PARTIAL** | Artisan holds 17–31% share across runs (median 22.1%). But repeat-visit fraction is 0.997 for *all three* shops — in a frozen market "more loyal" cannot distinguish anyone. |
 
@@ -93,7 +95,7 @@ Skip fraction plausible (target 10–20%)?    [N — 68.7%. 43% of customers are
                                              50×50 grid); the rest is utility-
                                              driven. See revision R4.]
 Capacity constraint ever binds?             [N — 0 days over capacity, any shop,
-                                             any run (max owner day: 83 of 150).
+                                             any run (max owner day: 89 of 150).
                                              The crowding submodel is inert.
                                              See revision R5.]
 ```
@@ -113,7 +115,7 @@ Capacity constraint ever binds?             [N — 0 days over capacity, any sho
 | p_wom | 0.05 | 0.20 | 41.4% | 41.4% | 0.0 pts | 5 |
 
 **Key driver:** market-size parameters (threshold, distance cost), not
-preference parameters. **This inverts the illustrative version's claim** that
+preference parameters. **This inverts the expectation** that
 quality_pref would be the strongest driver: because the owner sits between the
 chain and the artisan on quality and price, preference shifts reallocate share
 between the *incumbents* and leave the owner nearly untouched. loyalty_weight
@@ -156,19 +158,21 @@ median 40.8%, P10 36.5%, P90 46.0%, std 4.1%.
 | Artisan median share | 32.0% | 22.1% | 21.2% | 22.1% |
 | Price war frequency | 0% | 0% | 0% | 0% |
 
-**Two anomalies vs. the illustrative version:** (1) Competitive pricing
+**Two anomalies:** (1) Competitive pricing
 *dominates* quality positioning (+3.4 pts median, no downside) because the price
 war that was supposed to punish it never occurs. (2) **Differentiation is
 numerically identical to quality positioning** — the reduced capacity (110)
 never binds (max 83 visits/day) and the food margin only adds revenue, so the
 scenario's intended trade-off never engages.
 
-**Delayed-entry probe** (spec variant: incumbents run alone for 120 days, owner
+**Delayed-entry probe** (spec variant: incumbents run alone for 119 days, owner
 enters day 120; 30 reps): owner median share falls to **31.2%** (quality) / **34.5%**
 (competitive) — the incumbents' accumulated loyalty is a real moat, and the
 core scenarios (everyone opens simultaneously) overstate the owner's share by
-~10 points. Still no price wars: the entry shock spreads across the owner's slow
-loyalty build-up, so no incumbent ever sees a >10% month-over-month drop.
+~10 points. Still no price wars: the owner takes few customers from the
+incumbents (a median of 2 of its 49 opening-day customers under quality
+positioning), so the entry shock is immediate but small. The chain's worst
+month-over-month revenue drop is 8.3%, short of its 10% trigger.
 
 ---
 
@@ -234,7 +238,7 @@ R6. Raise replications to 50 (convergence still drifting ~0.6 pts at 30).
 | Metric | Value | What It Means |
 |--------|-------|---------------|
 | Owner median share (simultaneous start) | 41–44% | Upper bound; assumes no incumbency |
-| Owner share with 120-day incumbency probe | 31–35% | More faithful to the actual business question |
+| Owner share with day-120 entry probe | 31–35% | More faithful to the actual business question |
 | Reachable market | 57% of 500 residents; about 31% buy on a given day under quality positioning | Geometry excludes the rest from reach; utility decides who buys |
 | Price wars observed | 0 in 120 runs + all probes | Pattern 2 unreachable under current spec |
 
@@ -250,5 +254,5 @@ R6. Raise replications to 50 (convergence still drifting ~0.6 pts at 30).
 
 ---
 
-*Produced by the actual model runs of 2026-08-19 (Mesa 3.3.1). Companion code
-and results in `code/`; figures in `images/ch07/`.*
+*Produced by the actual model runs of 2026-08-19 (Mesa 3.3.1). The code is in
+this folder, and `run_experiments.py` writes the results to `results/`.*

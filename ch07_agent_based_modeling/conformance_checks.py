@@ -131,23 +131,56 @@ vals = [v for c in m2.customers for v in c.loyalty.values()]
 print("loyalty bounds hold over 120 steps:",
       0.0 <= min(vals) and max(vals) <= 1.0)
 
-# word_of_mouth firing rate
-fires = 0
-trials = 0
+# word_of_mouth: firing rate among eligible customers, and the boost applied.
+# The wrapper runs the real method and only watches what it does, so the
+# random draws and the results are unchanged.
 m3 = CoffeeMarketModel("quality_positioning", seed=11)
-orig = type(m3.customers[0]).word_of_mouth
+plain_wom = CustomerAgent.word_of_mouth
+plain_choice = m3.random.choice
+wom = dict(eligible=0, fired=0, wrong_boost=0)
+
+
+def counted_wom(self):
+    if not (self.neighbors and max(self.loyalty.values()) > 0):
+        return plain_wom(self)
+    wom["eligible"] += 1
+    preferred = max(self.loyalty, key=self.loyalty.get)
+    picked = []
+
+    def choice(seq):  # called once per firing, to pick the neighbor
+        neighbor = plain_choice(seq)
+        picked.append((neighbor, neighbor.loyalty.get(preferred, 0.0)))
+        return neighbor
+
+    m3.random.choice = choice
+    plain_wom(self)
+    m3.random.choice = plain_choice
+    for neighbor, before in picked:
+        wom["fired"] += 1
+        expected = min(1.0, before + PARAMS["wom_boost"])
+        wom["wrong_boost"] += abs(neighbor.loyalty[preferred] - expected) > 1e-12
+
+
+CustomerAgent.word_of_mouth = counted_wom
 for _ in range(60):
     m3.step()
+CustomerAgent.word_of_mouth = plain_wom
 eligible = sum(1 for c in m3.customers
                if c.neighbors and max(c.loyalty.values()) > 0)
 print(f"word_of_mouth eligibility after 60 steps: {eligible} customers "
-      f"with neighbors+loyalty (rate check via p_wom={PARAMS['p_wom']})")
+      f"with neighbors+loyalty")
+rate = wom["fired"] / wom["eligible"]
+se = (PARAMS["p_wom"] * (1 - PARAMS["p_wom"]) / wom["eligible"]) ** 0.5
+print(f"word_of_mouth firing rate: {wom['fired']} of {wom['eligible']} "
+      f"eligible calls = {rate:.3f} (p_wom={PARAMS['p_wom']}) ->",
+      "PASS" if abs(rate - PARAMS["p_wom"]) <= 3 * se else "FAIL")
+print(f"word_of_mouth boost (+{PARAMS['wom_boost']}, capped at 1.0): correct "
+      f"in {wom['fired'] - wom['wrong_boost']} of {wom['fired']} firings ->",
+      "PASS" if wom["wrong_boost"] == 0 else "FAIL")
 
 # periodic timing: adapt_strategy fires at steps 30, 60, ... after collection
 m4 = CoffeeMarketModel("competitive_pricing", seed=5)
 fired_at = []
-for s in m4.shops:
-    orig_adapt = s.adapt_strategy
 for step_i in range(1, 92):
     before = [s.revenue_last_month for s in m4.shops]
     m4.step()
