@@ -25,9 +25,10 @@ Primary KPI:    Rush P90 wait time, the wait that 90% of customers who
                 arrive from 7 to 9 AM experience or less, calculated
                 for each day and averaged across replications. Target:
                 under 5 minutes.
-Secondary KPIs: All-day P90 wait time, average wait time, walkaway rate (% of arriving customers
-                who leave because the line is too long), barista utilization
-                (fraction of time each barista is actively making drinks).
+Secondary KPIs: All-day P90 wait time, average wait time, walkaway rate (% of
+                arriving customers who leave because the line is too long),
+                barista utilization (fraction of time each barista is
+                actively making drinks).
 Cost metric:    Daily labor cost per scenario (baristas × hours × $17/hr).
 ----
 

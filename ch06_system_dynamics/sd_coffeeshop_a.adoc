@@ -306,10 +306,10 @@ Held fixed and why: the financial parameters all come from POS and bank records,
 - Every 0 to 1 or 0 to 100 index has its endpoints anchored in words.
 - Every saturating or threshold relationship has a functional form and three anchor points.
 - Every delay has a duration in model time units and an initial value for its stock.
-- Dimensional check: every flow is units/month, every delay constant is in months, and both sides of every equation carry the same units.
+- Dimensional check: every flow is units/month, every delay constant is in months, and both sides of every equation carry the same units. The one exception is utilization (Specification C, section 2).
 - At least one balancing loop has a hard ceiling behind it. B1 sits behind the 4 FTE staffing ceiling.
 - Every lever in the scenario table has a shape, a time, and a magnitude.
-- The global sensitivity set in section 16 includes every parameter the OAT sweep ranks in the top five.
+- The global sensitivity set in section 16 includes every parameter the OAT sweep ranks in the top five, apart from the satisfaction weights, which are held fixed (Specification C, section 7a).
 - The baseline scenario reproduces the reference behavior in section 3: customer base 400 to 402, revenue $8,840/month at month 24, net cash $740/month, acquisition 24.6 against churn 24.3 at t = 0.
 - Parameters marked Structural and carried to Template C: reference_reputation, retention_strength, satisfaction_reference, w_equipment, w_staff, the initial value of brand_reputation, and all four nonlinear relationships in section 10.
 

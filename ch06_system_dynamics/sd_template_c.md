@@ -92,7 +92,7 @@ Set parameters to extreme values and verify the model behaves sensibly.
 |------|------------------|-------------------|----------|-------|
 | No acquisition | all acquisition terms = 0 | Stock decays toward zero | | Y/N |
 | No churn | churn_fraction = 0 | Stock grows without bound | | Y/N |
-| Zero delay | all delays → 0 | Delay stocks follow inputs at once; other stocks still adjust | | Y/N |
+| Zero delay | all delays → 0 | Delay stocks track inputs; others still adjust | | Y/N |
 | Extreme price hike | price_change = +100% | Rapid customer loss | | Y/N |
 | Infinite capacity | balancing-loop pressure = 0 | B inactive, R dominates | | Y/N |
 

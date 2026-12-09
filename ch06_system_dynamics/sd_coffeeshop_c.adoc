@@ -279,8 +279,13 @@ Stochastic envelope, 600 iterations, customer base at month 24:
 | C: Both | 361 | 415 | 455
 |===
 
-*Crossovers.* Both investment scenarios pass baseline on customers within the
-first reporting interval after the upgrade. Cash is slower: Scenario A is $4,598
+Counted by run, Scenario C ends month 24 with more cumulative net cash than
+baseline in 92.8% of the 600 iterations, and with more than Scenario B in 39.5%.
+In the deterministic run C leads B by $185.
+
+*Crossovers.* Scenario A passes baseline on customers within the first
+reporting interval after the upgrade. Scenario C dips 0.4 customers below
+baseline first and passes it at month 2.7. Cash is slower: Scenario A is $4,598
 behind baseline at month 24, having recovered $10,402 of $15,000, and is closing
 at roughly $650/month. Extending to 36 months puts the crossing at month 31; that
 figure is a diagnostic, since nothing validates the model past month 24.
