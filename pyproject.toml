@@ -1,0 +1,23 @@
+[project]
+name = "simulation-models-for-data-science-companion"
+version = "1.0.0"
+description = "Companion files for Simulation Models for Data Science (O'Reilly)"
+requires-python = ">=3.11"
+dependencies = [
+    "numpy",
+    "pandas",
+    "scipy",
+    "matplotlib",
+    "simpy",
+    "mesa>=3.1,<4",
+    "networkx",
+    "SALib",
+    "plotly",
+    "dash",
+    "panel",
+    "holoviews",
+    "streamlit",
+]
+
+[tool.uv]
+package = false

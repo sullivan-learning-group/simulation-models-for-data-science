@@ -33,6 +33,8 @@ The scripts need Python 3.11 or later, except `ch09_deployment`, which needs Pyt
 pip install -r requirements.txt
 ```
 
+If you use [uv](https://docs.astral.sh/uv/), the `pyproject.toml` at the top of the repository lists the same dependencies. Run `uv sync` to create an isolated environment, then run scripts with `uv run`, for example `uv run python coffee_shop_des.py`.
+
 Then run a script from its own folder, for example:
 
 ```bash
