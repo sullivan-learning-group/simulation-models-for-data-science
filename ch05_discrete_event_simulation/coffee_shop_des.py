@@ -15,7 +15,7 @@ Four scenarios are compared:
     Baseline   — current operations (2 / 2 / 1 baristas)
     A (Rush)   — +1 barista during 7–9 AM only
     B (Full)   — +1 barista in every window
-    C (Process)— 15% faster service 7–9 AM, no extra labor
+    C (Process)— 15% shorter service times 7–9 AM, no extra labor
 """
 
 # ── imports ──────────────────────────────────────────────────────────
@@ -127,7 +127,7 @@ SCENARIOS = {
     ),
     "C: Process improvement": Scenario(
         name="C: Process improvement",
-        description="15% faster service 7–9 AM (2/2/1)",
+        description="15% shorter service times 7–9 AM (2/2/1)",
         staffing_schedule=[(0, 120, 2), (120, 420, 2), (420, 600, 1)],
         service_multipliers={(0, 120): 0.85},
     ),
