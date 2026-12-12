@@ -9,6 +9,7 @@ Deployed as an HTTP-triggered Cloud Run function. See README.md.
 import json
 import math
 import os
+import secrets
 import uuid
 
 import functions_framework
@@ -77,9 +78,12 @@ def parse_request(payload):
             if not math.isfinite(value) or value <= 0:
                 raise ValueError(f"{field} must be positive and finite: {task}")
 
-    iterations = int(payload.get("iterations", DEFAULT_ITERATIONS))
-    if not 1 <= iterations <= MAX_ITERATIONS:
-        raise ValueError(f"iterations must be between 1 and {MAX_ITERATIONS:,}")
+    iterations = payload.get("iterations", DEFAULT_ITERATIONS)
+    if isinstance(iterations, bool) or not isinstance(iterations, int):
+        raise ValueError("iterations must be a whole number")
+    # At least two iterations, so the sample standard deviation is defined.
+    if not 2 <= iterations <= MAX_ITERATIONS:
+        raise ValueError(f"iterations must be between 2 and {MAX_ITERATIONS:,}")
 
     deadline_days = float(payload.get("deadline_days", DEFAULT_DEADLINE_DAYS))
     if not math.isfinite(deadline_days):
@@ -102,6 +106,11 @@ def run_simulation(request):
         # queried and alerted on.
         print(json.dumps({"severity": "ERROR", "message": str(exc)}))
         return ({"error": str(exc)}, 400, {"Content-Type": "application/json"})
+
+    # A request without a seed gets a random one. simulate() returns the seed
+    # with the results, so any run can be repeated.
+    if seed is None:
+        seed = secrets.randbits(48)
 
     results = simulate(tasks, iterations, deadline, seed)
     results["run_id"] = str(uuid.uuid4())

@@ -127,7 +127,7 @@ defaults in `main.py`.
 `median_days` is the median of the lognormal distribution and `log_sigma` is
 the standard deviation of the underlying normal — larger values mean a longer
 right tail. Passing a `seed` makes a run reproducible; omitting it draws a
-fresh sample each time.
+fresh sample each time and returns the seed it used, so you can repeat the run.
 
 ## Notes on serverless simulation
 

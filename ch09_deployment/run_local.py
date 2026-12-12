@@ -1,4 +1,4 @@
-"""Run the simulation locally, without the Cloud Functions runtime.
+"""Run the simulation locally, without the Cloud Run functions runtime.
 
     python run_local.py
     python run_local.py --iterations 500000 --deadline 120 --seed 42

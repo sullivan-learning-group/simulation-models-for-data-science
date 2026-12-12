@@ -1,6 +1,6 @@
 # Runs the same simulation function inside a container.
 #
-# The Functions Framework is the same library Cloud Functions uses to wrap an
+# The Functions Framework is the same library Cloud Run functions uses to wrap an
 # entry point in an HTTP server, so main.py needs no changes to run here. The
 # resulting image runs locally under Docker, on Cloud Run, or on any container
 # platform, including a Kubernetes cluster.
