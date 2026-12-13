@@ -65,10 +65,13 @@ budget_threshold = st.slider(
     "Budget threshold ($K)", 200, 800, 400
 )
 
-fig, ax = plt.subplots(figsize=(8, 4))
-ax.hist(total_cost, bins=60, color="#4A90D9", edgecolor="white", alpha=0.85)
-ax.axvline(budget_threshold, color="#D94A4A", linewidth=2, linestyle="--",
-           label=f"Budget: ${budget_threshold}K")
+# A small figure with large type keeps the chart legible at any page width,
+# including the printed book.
+plt.rcParams.update({"font.size": 13})
+fig, ax = plt.subplots(figsize=(4, 2.6))
+counts, _, _ = ax.hist(total_cost, bins=60, color="#4A90D9", edgecolor="white", alpha=0.85)
+ax.set_ylim(0, counts.max() * 1.5)  # headroom for the label
+ax.axvline(budget_threshold, color="#D94A4A", linewidth=2, linestyle="--")
 
 # Shade the over-budget region
 over_budget_pct = (total_cost > budget_threshold).mean() * 100
@@ -79,14 +82,15 @@ if budget_threshold < total_cost.max():
 ax.set_xlabel("Total Project Cost ($K)")
 ax.set_ylabel("Frequency")
 ax.set_title("Simulated Cost Distribution")
-ax.legend()
-label_right = budget_threshold < total_cost.max() - 90
+# Label the budget line on whichever side has more room.
+x_left, x_right = ax.get_xlim()
+label_right = x_right - budget_threshold > budget_threshold - x_left
 ax.text(
-    budget_threshold + (10 if label_right else -10),
-    ax.get_ylim()[1] * 0.75,
-    f"{over_budget_pct:.1f}% over budget",
+    budget_threshold + (8 if label_right else -8),
+    ax.get_ylim()[1] * 0.95,
+    f"Budget: ${budget_threshold}K\n{over_budget_pct:.1f}% over budget",
     ha="left" if label_right else "right",
-    color="#D94A4A", fontsize=11, fontweight="bold"
+    va="top", color="#D94A4A", fontsize=12, fontweight="bold"
 )
 
 st.pyplot(fig)

@@ -18,6 +18,13 @@ app = Dash(__name__)
 # callbacks (how it behaves). This gives you explicit control
 # over both, at the cost of more boilerplate.
 
+# Slider mark labels default to 12 px; 15 px keeps them legible when the
+# page is shrunk to fit a printed page.
+def marks(labels):
+    return {v: {"label": s, "style": {"fontSize": "15px"}}
+            for v, s in labels.items()}
+
+
 app.layout = html.Div(
     style={"fontFamily": "Arial, sans-serif", "margin": "0 auto",
            "maxWidth": "960px", "padding": "24px"},
@@ -31,7 +38,7 @@ app.layout = html.Div(
         # ── Control panel ────────────────────────────────────────────
         html.Div(
             style={"display": "grid", "gridTemplateColumns": "1fr 1fr",
-                   "gap": "24px", "marginBottom": "24px",
+                   "gap": "24px 48px", "marginBottom": "24px",
                    "padding": "16px", "backgroundColor": "#f8f9fa",
                    "borderRadius": "8px"},
             children=[
@@ -40,7 +47,7 @@ app.layout = html.Div(
                     dcc.Slider(
                         id="n-simulations", min=500, max=20_000,
                         step=500, value=5_000,
-                        marks={500: "500", 10_000: "10K", 20_000: "20K"},
+                        marks=marks({500: "500", 10_000: "10K", 20_000: "20K"}),
                     ),
                 ]),
                 html.Div([
@@ -62,7 +69,7 @@ app.layout = html.Div(
                     dcc.Slider(
                         id="labor-mean", min=100, max=500,
                         step=10, value=250,
-                        marks={100: "$100K", 300: "$300K", 500: "$500K"},
+                        marks=marks({100: "$100K", 300: "$300K", 500: "$500K"}),
                     ),
                 ]),
                 html.Div([
@@ -70,7 +77,7 @@ app.layout = html.Div(
                     dcc.Slider(
                         id="materials-mean", min=50, max=300,
                         step=10, value=120,
-                        marks={50: "$50K", 175: "$175K", 300: "$300K"},
+                        marks=marks({50: "$50K", 175: "$175K", 300: "$300K"}),
                     ),
                 ]),
                 html.Div([
@@ -78,7 +85,7 @@ app.layout = html.Div(
                     dcc.Slider(
                         id="labor-std", min=10, max=100,
                         step=5, value=40,
-                        marks={10: "10", 50: "50", 100: "100"},
+                        marks=marks({10: "10", 50: "50", 100: "100"}),
                     ),
                 ]),
                 html.Div([
@@ -86,7 +93,7 @@ app.layout = html.Div(
                     dcc.Slider(
                         id="materials-std", min=5, max=80,
                         step=5, value=25,
-                        marks={5: "5", 40: "40", 80: "80"},
+                        marks=marks({5: "5", 40: "40", 80: "80"}),
                     ),
                 ]),
                 html.Div([
@@ -94,7 +101,7 @@ app.layout = html.Div(
                     dcc.Slider(
                         id="budget-threshold", min=200, max=800,
                         step=10, value=400,
-                        marks={200: "$200K", 500: "$500K", 800: "$800K"},
+                        marks=marks({200: "$200K", 500: "$500K", 800: "$800K"}),
                     ),
                 ]),
             ],
@@ -112,7 +119,7 @@ app.layout = html.Div(
         dcc.Graph(id="cost-histogram"),
 
         html.P(id="caption",
-               style={"fontSize": "0.85em", "color": "#666",
+               style={"fontSize": "0.95em", "color": "#666",
                        "marginTop": "8px"}),
     ],
 )
@@ -165,6 +172,7 @@ def update_dashboard(n_sims, labor_mu, labor_sig,
         line_width=2, annotation_text=f"Budget: ${threshold}K",
         annotation_position="top left",
         annotation_font_color="#D94A4A",
+        annotation_bgcolor="white",
     )
 
     # Shade the over-budget region, if any simulated cost reaches it
@@ -180,6 +188,8 @@ def update_dashboard(n_sims, labor_mu, labor_sig,
         yaxis_title="Frequency",
         template="plotly_white",
         margin=dict(t=48, b=48),
+        font=dict(size=15),
+        height=350,
         showlegend=False,
     )
 
@@ -189,7 +199,7 @@ def update_dashboard(n_sims, labor_mu, labor_sig,
             style={"padding": "12px", "backgroundColor": "#f8f9fa",
                    "borderRadius": "8px"},
             children=[
-                html.Div(label, style={"fontSize": "0.85em",
+                html.Div(label, style={"fontSize": "0.95em",
                                         "color": "#666"}),
                 html.Div(value, style={"fontSize": "1.4em",
                                         "fontWeight": "bold"}),
