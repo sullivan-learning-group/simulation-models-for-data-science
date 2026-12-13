@@ -259,7 +259,7 @@ Random seeds:    [Seeding strategy. Common approach: sequential from a
 **Why [N] replications?** [Justify the replication count. How many entity-level
 observations does this produce? Is that sufficient for stable percentile
 estimates (P90, P95)? Template C will verify convergence by checking that
-doubling replications changes the mean by less than 2%.]
+doubling replications changes the mean by less than 1%.]
 
 ---
 

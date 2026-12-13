@@ -166,7 +166,7 @@ Adequate? [Y/N: explain reasoning]
 ## Section 3: Convergence Across Replications
 
 Run increasing numbers of replications for the Baseline scenario. A metric is
-converged when doubling the replication count changes the mean by less than 2%.
+converged when doubling the replication count changes the mean by less than 1%.
 
 | Replications | Mean Wait | [Primary Percentile] | Utilization | Stable? |
 |--------------|-----------|---------------------|-------------|---------|

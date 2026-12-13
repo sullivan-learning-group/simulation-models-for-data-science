@@ -353,7 +353,7 @@ Random seeds:    Sequential from base seed 42. Replication i uses seed
                  the same customers in every scenario.
 ----
 
-*Why 50 replications?* Each replication simulates one day with ~166 customer arrivals. With 50 replications, we have ~8,300 simulated customer experiences per scenario, which is sufficient to produce tight 95% confidence intervals on mean wait time (typically ±0.3 minutes) and stable P90 estimates. Convergence will be verified in DES Specification C by checking that doubling replications changes the mean by less than 2%.
+*Why 50 replications?* Each replication simulates one day with ~166 customer arrivals. With 50 replications, we have ~8,300 simulated customer experiences per scenario, which is sufficient to produce tight 95% confidence intervals on mean wait time (typically ±0.3 minutes) and stable P90 estimates. Convergence will be verified in DES Specification C by checking that doubling replications changes the mean by less than 1%.
 
 
 ==== Section 9: Scenarios to Compare

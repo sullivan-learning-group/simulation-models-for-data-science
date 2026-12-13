@@ -105,7 +105,7 @@ KPI by less than 1%.
 
 ==== Section 3: Convergence Across Replications
 
-Run increasing numbers of replications for the Baseline scenario. Metrics are converged when doubling replications changes the mean by less than 2%.
+Run increasing numbers of replications for the Baseline scenario. Metrics are converged when doubling replications changes the mean by less than 1%.
 
 [cols="1,1,1,1,1", options="header"]
 |===
@@ -116,7 +116,7 @@ Run increasing numbers of replications for the Baseline scenario. Metrics are co
 | 100 | 2.05 | 7.22 | 0.55 | N (2.9%, 2.9%)
 |===
 
-*Observation:* Neither wait metric meets the 2% criterion, even at 100 replications. The mean wait changes by 5.2% from 25 to 50 replications and by 2.9% from 50 to 100, and the rush P90 wait changes by 4.6% and 2.9%. The rush P90 wait is a tail statistic, sensitive to the random occurrence of arrival bursts during the morning rush. These changes are small next to the differences between scenarios, and the ranking on the rush P90 is the same at 10, 25, 50, and 100 replications: Scenarios A and B are tied for the shortest, followed by Scenario C and then the Baseline.
+*Observation:* Neither wait metric meets the 1% criterion, even at 100 replications. The mean wait changes by 5.2% from 25 to 50 replications and by 2.9% from 50 to 100, and the rush P90 wait changes by 4.6% and 2.9%. The rush P90 wait is a tail statistic, sensitive to the random occurrence of arrival bursts during the morning rush. These changes are small next to the differences between scenarios, and the ranking on the rush P90 is the same at 10, 25, 50, and 100 replications: Scenarios A and B are tied for the shortest, followed by Scenario C and then the Baseline.
 
 *Final replication count:* 50. This balances runtime with precision. The 95% CI for the Baseline's rush P90 wait at 50 replications is *±1.01 minutes*. The paired differences are measured more precisely, with intervals of ±0.82 minutes for Scenarios A and B and ±0.49 minutes for Scenario C, which is enough to separate all three from the Baseline. It is also enough to say that Scenario C meets the 5-minute target, since its interval of 3.44 to 4.62 minutes is entirely below 5. For a production study, 100 replications would tighten the Baseline's estimate to about ±0.7 minutes.
 
