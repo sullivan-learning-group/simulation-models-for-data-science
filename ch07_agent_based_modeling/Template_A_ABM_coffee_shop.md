@@ -2,7 +2,7 @@
 
 Completed ODD-based spec for the coffee shop market entry model in Chapter 7. Content migrated from the pre-ODD Template A, with the gaps ODD exposed now filled explicitly: the per-step schedule (Element 3), sensing assumptions (Element 4), and submodel parameter tables (Element 7).
 
-> **Note on proposed values:** Parameters marked *[proposed]* did not exist in the pre-ODD spec — the choice function referenced `loyalty_weight`, `distance_weight`, and a purchase threshold without ever assigning them values, and the raw price term was on a different scale than the quality term. ODD's submodel discipline is what surfaced both problems. Align these values with the final model code before publication.
+> **Note on proposed values:** Parameters marked *[proposed]* did not exist in the pre-ODD spec — the choice function referenced `loyalty_weight`, `distance_weight`, and a purchase threshold without ever assigning them values, and the raw price term was on a different scale than the quality term. ODD's submodel discipline is what surfaced both problems.
 
 ---
 

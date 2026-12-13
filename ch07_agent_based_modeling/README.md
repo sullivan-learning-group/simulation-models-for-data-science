@@ -1,6 +1,6 @@
 # Chapter 7: Agent-based modeling
 
-Companion files for Chapter 7 and Appendix D. Install the dependencies from the top of the repository first (see the main README). The scripts need Mesa 3.1 or later, below Mesa 4.
+Companion files for Chapter 7. Install the dependencies from the top of the repository first (see the main README). The scripts need Mesa 3.1 or later, below Mesa 4.
 
 ## What to run
 

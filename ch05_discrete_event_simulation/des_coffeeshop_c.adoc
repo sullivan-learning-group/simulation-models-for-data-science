@@ -5,7 +5,7 @@ This is DES Template C, completed for the coffee shop staffing simulation in Cha
 
 Run these checks after the simulation produces results. Each section verifies a different aspect of model correctness and output quality.
 
-*Key difference from the Monte Carlo specification template in Appendix A:* Adds a warm-up assessment and scenario comparison. Convergence is measured across replications (independent simulation runs) rather than within a single run's iteration count.
+*Key difference from the Monte Carlo specification template (`ch04_monte_carlo/monte_carlo_simulation_template.md`):* Adds a warm-up assessment and scenario comparison. Convergence is measured across replications (independent simulation runs) rather than within a single run's iteration count.
 
 ==== Section 1: Sanity Checks
 

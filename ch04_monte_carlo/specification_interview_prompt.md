@@ -1,6 +1,6 @@
 # Building a Simulation Specification with an LLM Interview
 
-Simulation specifications should be precise and comprehensive. It is a good practice to use an LLM to help develop a set of requirements into a full specification. One approach is to create a prompt that combines as much detail as you have available with the simulation template and have the LLM interview you for additional detail. The following prompt is a starting point. Paste it into your LLM of choice, replacing the two bracketed sections with your own notes and the template from Appendix A.
+Simulation specifications should be precise and comprehensive. It is a good practice to use an LLM to help develop a set of requirements into a full specification. One approach is to create a prompt that combines as much detail as you have available with the simulation template and have the LLM interview you for additional detail. The following prompt is a starting point. Paste it into your LLM of choice, replacing the two bracketed sections with your own notes and the template in `monte_carlo_simulation_template.md`.
 
 ```text
 You are helping me write a Monte Carlo simulation specification. Your job is

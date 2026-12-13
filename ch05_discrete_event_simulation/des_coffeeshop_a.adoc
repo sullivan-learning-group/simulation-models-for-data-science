@@ -5,7 +5,7 @@ This is DES Template A, completed for the coffee shop staffing simulation in Cha
 
 Everything the simulation needs to know about entities, resources, queues, and process flow. This completed specification is the authoritative reference for the SimPy code generated from DES Specification B.
 
-*Key difference from the Monte Carlo specification template in Appendix A:* Monte Carlo specs define inputs and a formula. DES specs define a process flow with resources, queues, and time-dependent behavior. The "model" is a process, not an equation.
+*Key difference from the Monte Carlo specification template (`ch04_monte_carlo/monte_carlo_simulation_template.md`):* Monte Carlo specs define inputs and a formula. DES specs define a process flow with resources, queues, and time-dependent behavior. The "model" is a process, not an equation.
 
 
 ==== Section 1: Problem Definition
